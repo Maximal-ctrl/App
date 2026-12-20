@@ -65,7 +65,7 @@ const T = {
     lines: 'Reihen', prismas: 'Prismas', maxCombo: 'Max Combo', streak: 'Tage in Folge', streak1: 'Tag in Folge',
     dailyDone: 'Heute gespielt · Bestwert', dailyNew: 'Neues Puzzle heute!',
     words: ['', 'Gut!', 'Super!', 'Wahnsinn!', 'Unglaublich!', 'GÖTTLICH!'],
-    prisma: 'PRISMA!', perfect: 'PERFEKT!', combo: 'Combo', dailyTitle: 'Tages-Challenge',
+    prisma: 'PRISMA!', prismaMulti: 'DOPPEL-PRISMA!', prismaC: ['ROTES PRISMA!', 'ORANGES PRISMA!', 'GELBES PRISMA!', 'GRÜNES PRISMA!', 'BLAUES PRISMA!', 'LILA PRISMA!'], perfect: 'PERFEKT!', combo: 'Combo', dailyTitle: 'Tages-Challenge',
     share: 'Teilen', shareText: 'Ich habe % Punkte in PRISMA geschafft! Schaffst du mehr? 🌈', shareLevel: 'Ich hänge in PRISMA bei Level % fest. Schaffst du es? 🌈', copied: 'Link kopiert!', noSpace: 'Kein Platz!', themes: 'Hintergründe', shuffleOver: '🔄 Neu mischen', hammerTip: 'Tippe auf einen Block, um ihn zu zerschlagen', tips: { wild: 'Der ★-Block ist ein Joker – er zählt als jede Farbe!', prisma: 'Tipp: Fülle eine Reihe nur mit EINER Farbe!', gems: 'Diamanten sammelst du, wenn ihre Reihe explodiert.', stone: 'Graue Steine verschwinden nur, wenn ihre Reihe voll ist.' }, achievements: 'Erfolge', dayBonus: 'Tag % in Folge!', chest: 'Kapitel-Truhe', chapter: 'Kapitel', missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
     mDone: 'Aufgabe erledigt!', allDone: 'Alle Aufgaben! +100 🪙', equip: 'Benutzen', equipped: 'Aktiv', notEnough: 'Nicht genug Münzen',
     m: { lines: 'Räume % Reihen ab', prisma: 'Schaffe % PRISMA', combo: 'Erreiche Combo x%', score: '% Punkte in einer Runde', games: 'Spiele % Runden', gems: 'Sammle % 💎', levels: 'Schaffe % Level', big: '% mal 2+ Reihen auf einmal' },
@@ -86,7 +86,7 @@ const T = {
     lines: 'Lines', prismas: 'Prismas', maxCombo: 'Max combo', streak: 'day streak', streak1: 'day streak',
     dailyDone: 'Played today · best', dailyNew: 'New puzzle today!',
     words: ['', 'Good!', 'Great!', 'Amazing!', 'Incredible!', 'GODLIKE!'],
-    prisma: 'PRISMA!', perfect: 'PERFECT!', combo: 'Combo', dailyTitle: 'Daily challenge',
+    prisma: 'PRISMA!', prismaMulti: 'DOUBLE PRISMA!', prismaC: ['RED PRISMA!', 'ORANGE PRISMA!', 'YELLOW PRISMA!', 'GREEN PRISMA!', 'BLUE PRISMA!', 'PURPLE PRISMA!'], perfect: 'PERFECT!', combo: 'Combo', dailyTitle: 'Daily challenge',
     share: 'Share', shareText: 'I scored % points in PRISMA! Can you beat me? 🌈', shareLevel: 'I\'m stuck on level % in PRISMA. Can you beat it? 🌈', copied: 'Link copied!', noSpace: 'No space!', themes: 'Backgrounds', shuffleOver: '🔄 New pieces', hammerTip: 'Tap a block to smash it', tips: { wild: 'The ★ block is a joker – it counts as any colour!', prisma: 'Tip: fill a line with ONE colour only!', gems: 'Gems are collected when their line explodes.', stone: 'Grey stones only vanish when their line is full.' }, achievements: 'Achievements', dayBonus: 'Day % streak!', chest: 'Chapter chest', chapter: 'Chapter', missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
     mDone: 'Mission complete!', allDone: 'All missions! +100 🪙', equip: 'Use', equipped: 'Active', notEnough: 'Not enough coins',
     m: { lines: 'Clear % lines', prisma: 'Make % PRISMA', combo: 'Reach combo x%', score: 'Score % in one game', games: 'Play % games', gems: 'Collect % 💎', levels: 'Beat % levels', big: 'Clear 2+ lines at once % times' },
@@ -799,7 +799,7 @@ function place(slot, gx, gy) {
     if (a.prisma.length) {
       setTimeout(() => Audio.prisma(), 120);
       fx.flash = 1; fx.flashColor = COLORS[a.prisma[0]].base;
-      addText(T.prisma, L.cx, L.by + L.bs * 0.42, { size: 64, rainbow: true, life: 1.6, kind: 'word' });
+      addText(a.prisma.length > 1 ? T.prismaMulti : T.prismaC[a.prisma[0]], L.cx, L.by + L.bs * 0.42, { size: 60, rainbow: true, life: 1.6, kind: 'word' });
       fx.rings.push({ x: centerX, y: centerY, t0: time, color: COLORS[a.prisma[0]].base });
     } else if (nLines >= 2 || game.combo >= 3) {
       addText(word, L.cx, L.by + L.bs * 0.42, { size: 46 + nLines * 4, color: '#fff', stroke: colorOf(p.color).dark, life: 1.2, kind: 'word' });
@@ -1221,6 +1221,8 @@ function drawTexts() {
     ctx.globalAlpha = alpha;
     ctx.font = `900 ${t.size}px Nunito, system-ui, sans-serif`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(t.str).width, maxW = (L.land ? L.bs : W) * 0.94;
+    if (tw > maxW) ctx.scale(maxW / tw, maxW / tw);
     ctx.lineJoin = 'round';
     ctx.lineWidth = t.size * 0.16; ctx.strokeStyle = t.rainbow ? '#2a0a5a' : t.stroke; ctx.strokeText(t.str, 0, 0);
     if (t.rainbow) {
