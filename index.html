@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b1446">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>PRISMA – Block Puzzle</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud-buttons">
+  <button id="btn-pause" class="icon-btn" aria-label="Pause">
+    <svg viewBox="0 0 24 24" width="24" height="24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>
+  </button>
+</div>
+
+<!-- Start screen -->
+<div id="screen-start" class="screen visible">
+  <div class="logo" id="logo"></div>
+  <div class="tagline" data-i18n="tagline"></div>
+  <div class="mode-list">
+    <button class="big-btn" id="btn-play"><span data-i18n="play"></span></button>
+    <button class="big-btn alt" id="btn-daily"><span data-i18n="daily"></span><small id="daily-info"></small></button>
+  </div>
+  <div class="start-stats">
+    <div><span class="crown">👑</span> <b id="start-best">0</b></div>
+    <div id="start-streak"></div>
+  </div>
+  <button class="link-btn" id="btn-howto" data-i18n="howto"></button>
+</div>
+
+<!-- Pause -->
+<div id="screen-pause" class="screen">
+  <div class="panel">
+    <h2 data-i18n="paused"></h2>
+    <button class="big-btn" id="btn-resume"><span data-i18n="resume"></span></button>
+    <div class="toggle-row">
+      <button class="toggle" id="tg-sound"></button>
+      <button class="toggle" id="tg-vibe"></button>
+    </div>
+    <button class="big-btn alt" id="btn-restart"><span data-i18n="restart"></span></button>
+    <button class="link-btn" id="btn-home" data-i18n="home"></button>
+  </div>
+</div>
+
+<!-- Game over -->
+<div id="screen-over" class="screen">
+  <div class="panel">
+    <h2 id="over-title" data-i18n="gameover"></h2>
+    <div class="over-score" id="over-score">0</div>
+    <div class="over-best"><span class="crown">👑</span> <span id="over-best">0</span></div>
+    <div class="over-stats" id="over-stats"></div>
+    <button class="big-btn gold" id="btn-revive"><span data-i18n="revive"></span><small data-i18n="reviveSub"></small></button>
+    <button class="big-btn" id="btn-again"><span data-i18n="again"></span></button>
+    <button class="link-btn" id="btn-home2" data-i18n="home"></button>
+  </div>
+</div>
+
+<!-- How to -->
+<div id="screen-howto" class="screen">
+  <div class="panel howto">
+    <h2 data-i18n="howto"></h2>
+    <div class="howto-step"><div class="hi">✋</div><div data-i18n="h1"></div></div>
+    <div class="howto-step"><div class="hi">💥</div><div data-i18n="h2"></div></div>
+    <div class="howto-step"><div class="hi">🌈</div><div data-i18n="h3"></div></div>
+    <div class="howto-step"><div class="hi">🔥</div><div data-i18n="h4"></div></div>
+    <button class="big-btn" id="btn-howto-ok"><span data-i18n="ok"></span></button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="game.js"></script>
+</body>
+</html>

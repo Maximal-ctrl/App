@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2b8f"/><stop offset="1" stop-color="#1b1446"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9aae"/><stop offset="1" stop-color="#ff4d6d"/></linearGradient>
+    <linearGradient id="y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff27a"/><stop offset="1" stop-color="#ffd60a"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cf0b4"/><stop offset="1" stop-color="#33d17a"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94dcff"/><stop offset="1" stop-color="#2fb4ff"/></linearGradient>
+    <linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d0a8ff"/><stop offset="1" stop-color="#a35cf5"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="110" fill="url(#bg)"/>
+  <g stroke="rgba(0,0,0,.25)" stroke-width="6">
+    <rect x="96" y="96" width="100" height="100" rx="22" fill="url(#r)"/>
+    <rect x="206" y="96" width="100" height="100" rx="22" fill="url(#r)"/>
+    <rect x="316" y="96" width="100" height="100" rx="22" fill="url(#r)"/>
+    <rect x="96" y="206" width="100" height="100" rx="22" fill="url(#y)"/>
+    <rect x="206" y="206" width="100" height="100" rx="22" fill="url(#g)"/>
+    <rect x="96" y="316" width="100" height="100" rx="22" fill="url(#b)"/>
+    <rect x="316" y="316" width="100" height="100" rx="22" fill="url(#p)"/>
+  </g>
+</svg>
