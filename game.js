@@ -66,7 +66,7 @@ const T = {
     dailyDone: 'Heute gespielt · Bestwert', dailyNew: 'Neues Puzzle heute!',
     words: ['', 'Gut!', 'Super!', 'Wahnsinn!', 'Unglaublich!', 'GÖTTLICH!'],
     prisma: 'PRISMA!', perfect: 'PERFEKT!', combo: 'Combo', dailyTitle: 'Tages-Challenge',
-    share: 'Teilen', shareText: 'Ich habe % Punkte in PRISMA geschafft! Schaffst du mehr? 🌈', shareLevel: 'Ich hänge in PRISMA bei Level % fest. Schaffst du es? 🌈', copied: 'Link kopiert!', noSpace: 'Kein Platz!', dayBonus: 'Tag % in Folge!', chest: 'Kapitel-Truhe', chapter: 'Kapitel', missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
+    share: 'Teilen', shareText: 'Ich habe % Punkte in PRISMA geschafft! Schaffst du mehr? 🌈', shareLevel: 'Ich hänge in PRISMA bei Level % fest. Schaffst du es? 🌈', copied: 'Link kopiert!', noSpace: 'Kein Platz!', achievements: 'Erfolge', dayBonus: 'Tag % in Folge!', chest: 'Kapitel-Truhe', chapter: 'Kapitel', missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
     mDone: 'Aufgabe erledigt!', allDone: 'Alle Aufgaben! +100 🪙', equip: 'Benutzen', equipped: 'Aktiv', notEnough: 'Nicht genug Münzen',
     m: { lines: 'Räume % Reihen ab', prisma: 'Schaffe % PRISMA', combo: 'Erreiche Combo x%', score: '% Punkte in einer Runde', games: 'Spiele % Runden', gems: 'Sammle % 💎', levels: 'Schaffe % Level', big: '% mal 2+ Reihen auf einmal' },
     level: 'Level', levelDone: 'GESCHAFFT!', levelFail: 'Level gescheitert', almost: 'Es fehlten nur noch %!', pointsWord: 'Punkte',
@@ -87,7 +87,7 @@ const T = {
     dailyDone: 'Played today · best', dailyNew: 'New puzzle today!',
     words: ['', 'Good!', 'Great!', 'Amazing!', 'Incredible!', 'GODLIKE!'],
     prisma: 'PRISMA!', perfect: 'PERFECT!', combo: 'Combo', dailyTitle: 'Daily challenge',
-    share: 'Share', shareText: 'I scored % points in PRISMA! Can you beat me? 🌈', shareLevel: 'I\'m stuck on level % in PRISMA. Can you beat it? 🌈', copied: 'Link copied!', noSpace: 'No space!', dayBonus: 'Day % streak!', chest: 'Chapter chest', chapter: 'Chapter', missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
+    share: 'Share', shareText: 'I scored % points in PRISMA! Can you beat me? 🌈', shareLevel: 'I\'m stuck on level % in PRISMA. Can you beat it? 🌈', copied: 'Link copied!', noSpace: 'No space!', achievements: 'Achievements', dayBonus: 'Day % streak!', chest: 'Chapter chest', chapter: 'Chapter', missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
     mDone: 'Mission complete!', allDone: 'All missions! +100 🪙', equip: 'Use', equipped: 'Active', notEnough: 'Not enough coins',
     m: { lines: 'Clear % lines', prisma: 'Make % PRISMA', combo: 'Reach combo x%', score: 'Score % in one game', games: 'Play % games', gems: 'Collect % 💎', levels: 'Beat % levels', big: 'Clear 2+ lines at once % times' },
     level: 'Level', levelDone: 'COMPLETE!', levelFail: 'Level failed', almost: 'Only % to go!', pointsWord: 'points',
@@ -138,6 +138,38 @@ function track(id, v) {
     setTimeout(() => toast('🏆 ' + T.allDone), 2400);
   }
   if (changed) saveStats();
+}
+// achievements: [id, de, en, reward, progress()]
+const ACH = [
+  ['prisma1', 'Erstes PRISMA', 'First PRISMA', 50, () => [stats.prismas, 1]],
+  ['prisma25', '25 PRISMA', '25 PRISMA', 200, () => [stats.prismas, 25]],
+  ['combo5', 'Combo x5', 'Combo x5', 50, () => [stats.maxCombo || 0, 5]],
+  ['combo10', 'Combo x10', 'Combo x10', 200, () => [stats.maxCombo || 0, 10]],
+  ['score2k', '2.000 Punkte in einer Runde', '2,000 points in one game', 50, () => [stats.best, 2000]],
+  ['score10k', '10.000 Punkte in einer Runde', '10,000 points in one game', 150, () => [stats.best, 10000]],
+  ['score50k', '50.000 Punkte in einer Runde', '50,000 points in one game', 400, () => [stats.best, 50000]],
+  ['lines100', '100 Reihen abgeräumt', '100 lines cleared', 50, () => [stats.lines, 100]],
+  ['lines1000', '1.000 Reihen abgeräumt', '1,000 lines cleared', 300, () => [stats.lines, 1000]],
+  ['perfect', 'Feld komplett leer geräumt', 'Cleared the whole board', 150, () => [stats.perfects || 0, 1]],
+  ['level10', 'Level 10 geschafft', 'Beat level 10', 100, () => [stats.level - 1, 10]],
+  ['level30', 'Level 30 geschafft', 'Beat level 30', 300, () => [stats.level - 1, 30]],
+  ['streak7', '7 Tage in Folge gespielt', '7-day streak', 200, () => [stats.streak, 7]],
+  ['skin', 'Einen Skin freigeschaltet', 'Unlocked a skin', 50, () => [stats.skins.length - 1, 1]],
+];
+function checkAch() {
+  stats.ach = stats.ach || {};
+  let delay = 900;
+  for (const [id, de, en, rw, prog] of ACH) {
+    if (stats.ach[id]) continue;
+    const [have, need] = prog();
+    if (have >= need) {
+      stats.ach[id] = 1; stats.coins += rw;
+      const name = LANG === 'de' ? de : en;
+      setTimeout(() => { toast('🏅 ' + name + ' +' + rw + ' 🪙'); Audio.record(); }, delay);
+      delay += 1900;
+    }
+  }
+  saveStats();
 }
 function missionText(m) { return T.m[m.id].replace('%', m.n); }
 
@@ -697,6 +729,7 @@ function place(slot, gx, gy) {
     game.lines += nLines;
     stats.lines += nLines;
     track('lines', nLines); track('combo', game.combo);
+    stats.maxCombo = Math.max(stats.maxCombo || 0, game.combo);
     if (nLines >= 2) track('big', 1);
 
     const toClear = new Set();
@@ -726,7 +759,7 @@ function place(slot, gx, gy) {
       game.grid[k] = -1;
     }
     const empty = game.grid.every(v => v === -1);
-    if (empty) gained += 300 * Math.max(1, game.combo);
+    if (empty) { gained += 300 * Math.max(1, game.combo); stats.perfects = (stats.perfects || 0) + 1; }
 
     // feedback
     fx.shake = Math.min(18, 4 + nLines * 3 + (a.prisma.length ? 8 : 0));
@@ -778,6 +811,7 @@ function place(slot, gx, gy) {
   if (game.goal && game.goal.type === 'score') game.goal.have = game.score;
   if (game.goal && game.goal.have >= game.goal.target) { winLevel(); return; }
   if (game.tray.every(t => !t)) refillTray();
+  if (nLines > 0) checkAch();
   saveGame();
   checkOver();
 }
@@ -793,7 +827,7 @@ function winLevel() {
   stats.levelBest[n] = Math.max(stats.levelBest[n] || 0, game.score);
   game.coinsWon = 25 + n * 2; stats.coins += game.coinsWon;
   game.chest = n % 10 === 0 ? 250 + n * 5 : 0; stats.coins += game.chest;
-  track('levels', 1); track('games', 1);
+  track('levels', 1); track('games', 1); checkAch();
   saveStats();
   store.del('level_save');
   setTimeout(() => {
@@ -1249,7 +1283,13 @@ function loadGame(daily, level = 0) {
 // ---------------------------------------------------------------- screens
 const $ = id => document.getElementById(id);
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('visible', s.id === id)); $('hud-buttons').style.display = id ? 'none' : ''; }
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1600); }
+const toastQ = [];
+function toast(msg) { toastQ.push(msg); if (toastQ.length === 1) nextToast(); }
+function nextToast() {
+  if (!toastQ.length) return;
+  const t = $('toast'); t.textContent = toastQ[0]; t.classList.add('show');
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => { toastQ.shift(); nextToast(); }, 320); }, 1700);
+}
 
 function buildLogo() {
   const el = $('logo'); el.innerHTML = '';
@@ -1269,6 +1309,7 @@ function updateStreak() {
   const bonus = Math.min(100, 20 * stats.streak);
   stats.coins += bonus;
   stats.lastDay = today; saveStats();
+  setTimeout(checkAch, 2600);
   setTimeout(() => { toast('🔥 ' + T.dayBonus.replace('%', stats.streak) + ' +' + bonus + ' 🪙'); Audio.pop(8); }, 700);
 }
 function refreshStart() {
@@ -1323,7 +1364,7 @@ function showGameOver() {
   const prevBest = lvl ? Infinity : isDaily ? stats.dailyBest : stats.best;
   const newBest = game.score > prevBest;
   if (lvl) {} else if (isDaily) stats.dailyBest = Math.max(stats.dailyBest, game.score); else stats.best = Math.max(stats.best, game.score);
-  saveStats();
+  saveStats(); checkAch();
   store.del(saveKey(game));
   $('over-title').textContent = lvl ? T.levelFail : newBest && game.score > 0 ? T.newBest : T.gameover;
   $('over-title').classList.toggle('newbest', newBest && game.score > 0);
@@ -1408,7 +1449,10 @@ $('btn-howto').onclick = () => { Audio.click(); show('screen-howto'); };
 $('btn-howto-ok').onclick = () => { Audio.click(); if (game && state === 'pause') { state = 'play'; show(null); } else goMenu(); };
 function renderMissions() {
   ensureMissions();
-  $('mission-list').innerHTML = stats.missions.list.map(m => `<div class="mission ${m.done ? 'done' : ''}"><div class="mt">${missionText(m)}<div class="bar"><i style="width:${Math.round(m.have / m.n * 100)}%"></i></div></div><div class="rw">${m.done ? '✔' : m.have + '/' + m.n}<br>+60 🪙</div></div>`).join('');
+  $('mission-list').innerHTML = stats.missions.list.map(m => `<div class="mission ${m.done ? 'done' : ''}"><div class="mt">${missionText(m)}<div class="bar"><i style="width:${Math.round(m.have / m.n * 100)}%"></i></div></div><div class="rw">${m.done ? '✔' : m.have + '/' + m.n}<br>+60 🪙</div></div>`).join('')
+    + `<h3 class="ach-h">🏅 ${T.achievements}</h3>`
+    + ACH.map(([id, de, en, rw, prog]) => { const [h, n] = prog(); const done = stats.ach && stats.ach[id]; const k = Math.min(1, Math.max(0, h) / n);
+      return `<div class="mission ach ${done ? 'done' : ''}"><div class="mt">${LANG === 'de' ? de : en}<div class="bar"><i style="width:${Math.round(k * 100)}%"></i></div></div><div class="rw">${done ? '✔' : '+' + rw + ' 🪙'}</div></div>`; }).join('');
 }
 function skinPreview(skin) {
   const c = document.createElement('canvas'); const w = 84, h = 56; c.width = w * DPR; c.height = h * DPR;
@@ -1429,7 +1473,7 @@ function renderShop() {
     b.onclick = () => {
       if (!owned) {
         if (stats.coins < sk.price) { toast(T.notEnough); Audio.bad(); return; }
-        stats.coins -= sk.price; stats.skins.push(sk.id); saveStats(); Audio.record(); confetti();
+        stats.coins -= sk.price; stats.skins.push(sk.id); saveStats(); Audio.record(); confetti(); checkAch();
       } else Audio.click();
       settings.skin = sk.id; store.set('settings', settings); spriteCache = new Map();
       renderShop(); refreshStart();
