@@ -1,4 +1,4 @@
-# Sprecher-Skript – PRISMA Gameplay (ca. 26 Sekunden)
+# Sprecher-Skript – PRISMA Gameplay (ca. 32 Sekunden)
 
 Für ElevenLabs o. Ä. – Regieanweisungen stehen in eckigen Klammern.
 Passt zu `prisma-gameplay.mp4` (Hochformat, 1080×1920).
