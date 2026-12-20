@@ -1079,6 +1079,10 @@ function drawBoard() {
       ctx.fillStyle = '#fff'; ctx.fill(); ctx.globalAlpha = 1;
     }
   }
+  if (hammerMode) {
+    ctx.save(); ctx.globalAlpha = 0.5 + 0.4 * Math.sin(time * 8);
+    roundRect(bx - 2, by - 2, bs + 4, bs + 4, 18); ctx.strokeStyle = '#ffd60a'; ctx.lineWidth = 4; ctx.stroke(); ctx.restore();
+  }
   // ghost
   if (drag && drag.valid) {
     for (const [cx, cy] of p.shape.cells) {
