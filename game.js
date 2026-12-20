@@ -18,6 +18,9 @@ const COLORS = [
   { base: '#a35cf5', light: '#d0a8ff', dark: '#6c2bd1', glow: 'rgba(163,92,245,' },   // purple
 ];
 const GREY = { base: '#5d5a7a', light: '#8a87a8', dark: '#3a3754', glow: 'rgba(120,120,150,' };
+const WILD = 7;
+const RAINBOW = { base: '#ffffff', light: '#ffffff', dark: '#8a5cf5', glow: 'rgba(255,255,255,', rainbow: true };
+const colorOf = v => v === WILD ? RAINBOW : (COLORS[v] || STONE);
 const STONE = { base: '#6b6f86', light: '#a0a4bd', dark: '#41445a', glow: 'rgba(160,160,190,' };
 
 // Shapes as rows of strings. weight = base frequency, tier = difficulty tier.
@@ -56,7 +59,7 @@ const T = {
     reviveSub: '3 Blöcke, die passen', again: 'NOCHMAL', ok: 'Los geht\'s!',
     h1: 'Ziehe die Blöcke unten auf das 8×8 Feld.',
     h2: 'Fülle eine Reihe oder Spalte komplett – sie explodiert.',
-    h3: 'Ist die ganze Reihe EINE Farbe, gibt\'s PRISMA: alle Blöcke dieser Farbe auf dem Feld platzen mit!',
+    h3: 'Ist die ganze Reihe EINE Farbe, gibt\'s PRISMA: alle Blöcke dieser Farbe auf dem Feld platzen mit! ★-Regenbogenblöcke zählen als jede Farbe.',
     h4: 'Räume Zug um Zug ab, um deine Combo hochzutreiben. Nach 3 Zügen ohne Abräumen ist sie weg.',
     sound: '🔊 Ton', vibe: '📳 Vibration', newBest: 'NEUER REKORD!', score: 'Punkte',
     lines: 'Reihen', prismas: 'Prismas', maxCombo: 'Max Combo', streak: 'Tage in Folge',
@@ -77,7 +80,7 @@ const T = {
     reviveSub: '3 blocks that fit', again: 'PLAY AGAIN', ok: 'Let\'s go!',
     h1: 'Drag the blocks below onto the 8×8 grid.',
     h2: 'Fill a whole row or column – it explodes.',
-    h3: 'If the whole line is ONE colour you get a PRISMA: every block of that colour on the board pops too!',
+    h3: 'If the whole line is ONE colour you get a PRISMA: every block of that colour on the board pops too! ★ rainbow blocks count as any colour.',
     h4: 'Clear on consecutive moves to build your combo. 3 moves without a clear and it\'s gone.',
     sound: '🔊 Sound', vibe: '📳 Vibration', newBest: 'NEW BEST!', score: 'Score',
     lines: 'Lines', prismas: 'Prismas', maxCombo: 'Max combo', streak: 'day streak',
@@ -265,6 +268,17 @@ function blockSprite(color, size, skin) {
   const g = c.getContext('2d');
   const r = px * 0.2, m = px * 0.04;
   const rr = (x, y, w, h, rad) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, rad) : g.rect(x, y, w, h); };
+  if (color.rainbow) {
+    rr(m, m, px - 2 * m, px - 2 * m, r); g.fillStyle = '#5b3bb0'; g.fill();
+    const gr = g.createLinearGradient(0, 0, px, px);
+    COLORS.forEach((c, i) => gr.addColorStop(i / (COLORS.length - 1), c.base));
+    rr(m, m, px - 2 * m, px - 2 * m - px * 0.1, r); g.fillStyle = gr; g.fill();
+    const wh = g.createLinearGradient(0, 0, 0, px); wh.addColorStop(0, 'rgba(255,255,255,.55)'); wh.addColorStop(0.5, 'rgba(255,255,255,0)');
+    g.fillStyle = wh; g.fill();
+    g.fillStyle = '#fff'; g.font = `900 ${px * 0.5}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = px * 0.05; g.fillText('★', px / 2, px * 0.47);
+    spriteCache.set(key, c); return c;
+  }
   if (skin === 'neon') {
     rr(px * 0.08, px * 0.08, px * 0.84, px * 0.84, r * 0.8);
     g.fillStyle = color.glow + '0.18)'; g.fill();
@@ -466,17 +480,31 @@ function evaluatePlacement(grid, shape, gx, gy, color) {
   for (const [cx, cy] of shape.cells) g[idx(gx + cx, gy + cy)] = color;
   return analyzeLines(g);
 }
+function lineInfo(vals) {
+  let c0 = -1, mono = true;
+  for (const v of vals) {
+    if (v === -1) return null;
+    if (v === WILD) continue;
+    if (v >= COLORS.length) { mono = false; continue; }
+    if (c0 === -1) c0 = v; else if (v !== c0) mono = false;
+  }
+  return { mono, c0 };
+}
 function analyzeLines(g) {
   const rows = [], cols = [], prisma = new Set(), prismaLines = [];
+  const fallback = () => { const cnt = new Array(COLORS.length).fill(0); g.forEach(v => { if (v >= 0 && v < COLORS.length) cnt[v]++; }); return cnt.indexOf(Math.max(...cnt)); };
   for (let y = 0; y < N; y++) {
-    let full = true, c0 = g[idx(0, y)], mono = true;
-    for (let x = 0; x < N; x++) { const v = g[idx(x, y)]; if (v === -1) { full = false; break; } if (v !== c0) mono = false; }
-    if (full) { rows.push(y); if (mono && c0 >= 0 && c0 < COLORS.length) { prisma.add(c0); prismaLines.push({ r: y, c: c0 }); } }
+    const li = lineInfo(g.slice(y * N, y * N + N));
+    if (!li) continue;
+    rows.push(y);
+    if (li.mono) { const c = li.c0 === -1 ? fallback() : li.c0; prisma.add(c); prismaLines.push({ r: y, c }); }
   }
   for (let x = 0; x < N; x++) {
-    let full = true, c0 = g[idx(x, 0)], mono = true;
-    for (let y = 0; y < N; y++) { const v = g[idx(x, y)]; if (v === -1) { full = false; break; } if (v !== c0) mono = false; }
-    if (full) { cols.push(x); if (mono && c0 >= 0 && c0 < COLORS.length) { prisma.add(c0); prismaLines.push({ col: x, c: c0 }); } }
+    const col = []; for (let y = 0; y < N; y++) col.push(g[idx(x, y)]);
+    const li = lineInfo(col);
+    if (!li) continue;
+    cols.push(x);
+    if (li.mono) { const c = li.c0 === -1 ? fallback() : li.c0; prisma.add(c); prismaLines.push({ col: x, c }); }
   }
   return { rows, cols, prisma: [...prisma], prismaLines, g };
 }
@@ -503,11 +531,12 @@ function pickShape(excludeBig) {
 }
 // colour choice: mostly random but nudged towards colours that can still make a PRISMA line
 function pickColor(grid) {
+  if (game && game.moves > 4 && rand() < 0.035) return WILD;
   if (rand() < 0.55) {
     const cand = [];
     const consider = (cells) => {
       let c0 = -1, cnt = 0;
-      for (const v of cells) { if (v === -1) continue; if (v >= COLORS.length) return; if (c0 === -1) c0 = v; else if (v !== c0) return; cnt++; }
+      for (const v of cells) { if (v === -1 || v === WILD) continue; if (v >= COLORS.length) return; if (c0 === -1) c0 = v; else if (v !== c0) return; cnt++; }
       if (c0 >= 0 && cnt >= 2) for (let k = 0; k < cnt; k++) cand.push(c0);
     };
     for (let y = 0; y < N; y++) consider(grid.slice(y * N, y * N + N));
@@ -656,7 +685,7 @@ function place(slot, gx, gy) {
       addText(T.prisma, W / 2, L.by + L.bs * 0.42, { size: 64, rainbow: true, life: 1.6, kind: 'word' });
       fx.rings.push({ x: centerX, y: centerY, t0: time, color: COLORS[a.prisma[0]].base });
     } else if (nLines >= 2 || game.combo >= 3) {
-      addText(word, W / 2, L.by + L.bs * 0.42, { size: 46 + nLines * 4, color: '#fff', stroke: COLORS[p.color].dark, life: 1.2, kind: 'word' });
+      addText(word, W / 2, L.by + L.bs * 0.42, { size: 46 + nLines * 4, color: '#fff', stroke: colorOf(p.color).dark, life: 1.2, kind: 'word' });
     }
     if (game.combo >= 2) addText(T.combo + ' ' + game.combo, W / 2, L.by + L.bs * 0.42 + (a.prisma.length || nLines >= 2 || game.combo >= 3 ? 64 : 0), { size: 34, color: '#ffd60a', stroke: '#7a3b00', life: 1.1, delay: 0.08, kind: 'combo' });
     if (empty) {
@@ -843,7 +872,7 @@ function drawBoard() {
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const k = idx(x, y), v = game.grid[k];
     if (v === -1) continue;
-    let col = COLORS[v] || STONE;
+    let col = colorOf(v);
     const px = bx + 6 + x * cell, py = by + 6 + y * cell;
     let scale = 1;
     const pt = fx.pops.get(k);
@@ -852,7 +881,7 @@ function drawBoard() {
       if (t < 0.25) scale = 1 + Math.sin(t / 0.25 * Math.PI) * 0.12; else fx.pops.delete(k);
     }
     if (game.greyOrder && game.greyOrder.has(k) && time >= game.greyOrder.get(k)) col = GREY;
-    if (hl.has(k)) col = COLORS[p.color];
+    if (hl.has(k)) col = p.color !== WILD ? colorOf(p.color) : prismaSet ? COLORS[pv.prisma[0]] : col;
     if (prismaSet && prismaSet.has(v) && !hl.has(k)) {
       scale = 1 + Math.sin(time * 14 + x + y) * 0.06;
     }
@@ -868,7 +897,7 @@ function drawBoard() {
   if (drag && drag.valid) {
     for (const [cx, cy] of p.shape.cells) {
       const px = bx + 6 + (drag.gx + cx) * cell, py = by + 6 + (drag.gy + cy) * cell;
-      drawBlock(COLORS[p.color], px, py, cell, 0.38);
+      drawBlock(colorOf(p.color), px, py, cell, 0.38);
     }
   }
 }
@@ -877,10 +906,10 @@ function drawDying() {
   for (let i = fx.dying.length - 1; i >= 0; i--) {
     const d = fx.dying[i];
     const t = time - d.t0;
-    if (t < 0) { drawBlock(COLORS[d.color] || STONE, d.x, d.y, cell); continue; }
+    if (t < 0) { drawBlock(colorOf(d.color), d.x, d.y, cell); continue; }
     if (!d.burst) {
       d.burst = true;
-      burst(d.x + cell / 2, d.y + cell / 2, COLORS[d.color] || STONE, d.prisma ? 9 : 6, d.prisma ? 340 : 260, d.prisma);
+      burst(d.x + cell / 2, d.y + cell / 2, colorOf(d.color), d.prisma ? 9 : 6, d.prisma ? 340 : 260, d.prisma);
       if (Math.random() < 0.3) Audio.pop(i);
     }
     const dur = 0.22;
@@ -888,7 +917,7 @@ function drawDying() {
     const k = t / dur;
     const sc = k < 0.3 ? 1 + k * 0.8 : (1.24 * (1 - (k - 0.3) / 0.7));
     ctx.globalCompositeOperation = 'lighter';
-    drawBlock(COLORS[d.color] || STONE, d.x, d.y, cell, 1 - k * 0.5, sc);
+    drawBlock(colorOf(d.color), d.x, d.y, cell, 1 - k * 0.5, sc);
     ctx.globalCompositeOperation = 'source-over';
   }
 }
@@ -918,7 +947,7 @@ function drawPiece(p, cx, cy, scale, alpha = 1) {
   const sh = p.shape;
   const x0 = cx - (sh.w * s) / 2, y0 = cy - (sh.h * s) / 2;
   sh.cells.forEach(([x, y], ci) => {
-    drawBlock(COLORS[p.color], x0 + x * s, y0 + y * s, s, alpha);
+    drawBlock(colorOf(p.color), x0 + x * s, y0 + y * s, s, alpha);
     if (p.gem === ci) drawGem(x0 + x * s, y0 + y * s, s, alpha);
   });
 }
