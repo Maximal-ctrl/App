@@ -63,7 +63,7 @@ const T = {
     h4: 'Räume Zug um Zug ab, um deine Combo hochzutreiben. Nach 3 Zügen ohne Abräumen ist sie weg.',
     sound: '🔊 Ton', music: '🎵 Musik', symbols: '🔷 Farbsymbole', vibe: '📳 Vibration', newBest: 'NEUER REKORD!', score: 'Punkte',
     lines: 'Reihen', prismas: 'Prismas', maxCombo: 'Max Combo', streak: 'Tage in Folge', streak1: 'Tag in Folge',
-    dailyDone: 'Heute gespielt · Bestwert', dailyNew: 'Neues Puzzle heute!',
+    newIn: 'neu in %', dailyDone: 'Heute gespielt · Bestwert', dailyNew: 'Neues Puzzle heute!',
     words: ['', 'Gut!', 'Super!', 'Wahnsinn!', 'Unglaublich!', 'GÖTTLICH!'],
     prisma: 'PRISMA!', prismaMulti: 'DOPPEL-PRISMA!', prismaC: ['ROTES PRISMA!', 'ORANGES PRISMA!', 'GELBES PRISMA!', 'GRÜNES PRISMA!', 'BLAUES PRISMA!', 'LILA PRISMA!'], perfect: 'PERFEKT!', combo: 'Combo', dailyTitle: 'Tages-Challenge',
     share: 'Teilen', shareText: 'Ich habe % Punkte in PRISMA geschafft! Schaffst du mehr? 🌈', shareLevel: 'Ich hänge in PRISMA bei Level % fest. Schaffst du es? 🌈', copied: 'Link kopiert!', noSpace: 'Kein Platz!', themes: 'Hintergründe', shuffleOver: '🔄 Neu mischen', hammerTip: 'Tippe auf einen Block, um ihn zu zerschlagen', tips: { wild: 'Der ★-Block ist ein Joker – er zählt als jede Farbe!', prisma: 'Tipp: Fülle eine Reihe nur mit EINER Farbe!', gems: 'Diamanten sammelst du, wenn ihre Reihe explodiert.', stone: 'Graue Steine verschwinden nur, wenn ihre Reihe voll ist.' }, achievements: 'Erfolge', dayBonus: 'Tag % in Folge!', chest: 'Kapitel-Truhe', chapter: 'Kapitel', missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
@@ -84,7 +84,7 @@ const T = {
     h4: 'Clear on consecutive moves to build your combo. 3 moves without a clear and it\'s gone.',
     sound: '🔊 Sound', music: '🎵 Music', symbols: '🔷 Colour symbols', vibe: '📳 Vibration', newBest: 'NEW BEST!', score: 'Score',
     lines: 'Lines', prismas: 'Prismas', maxCombo: 'Max combo', streak: 'day streak', streak1: 'day streak',
-    dailyDone: 'Played today · best', dailyNew: 'New puzzle today!',
+    newIn: 'new in %', dailyDone: 'Played today · best', dailyNew: 'New puzzle today!',
     words: ['', 'Good!', 'Great!', 'Amazing!', 'Incredible!', 'GODLIKE!'],
     prisma: 'PRISMA!', prismaMulti: 'DOUBLE PRISMA!', prismaC: ['RED PRISMA!', 'ORANGE PRISMA!', 'YELLOW PRISMA!', 'GREEN PRISMA!', 'BLUE PRISMA!', 'PURPLE PRISMA!'], perfect: 'PERFECT!', combo: 'Combo', dailyTitle: 'Daily challenge',
     share: 'Share', shareText: 'I scored % points in PRISMA! Can you beat me? 🌈', shareLevel: 'I\'m stuck on level % in PRISMA. Can you beat it? 🌈', copied: 'Link copied!', noSpace: 'No space!', themes: 'Backgrounds', shuffleOver: '🔄 New pieces', hammerTip: 'Tap a block to smash it', tips: { wild: 'The ★ block is a joker – it counts as any colour!', prisma: 'Tip: fill a line with ONE colour only!', gems: 'Gems are collected when their line explodes.', stone: 'Grey stones only vanish when their line is full.' }, achievements: 'Achievements', dayBonus: 'Day % streak!', chest: 'Chapter chest', chapter: 'Chapter', missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
@@ -1400,6 +1400,12 @@ function buildLogo() {
     el.appendChild(s);
   });
 }
+function untilMidnight() {
+  const n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0);
+  const min = Math.max(1, Math.round((m - n) / 60000));
+  return min >= 60 ? Math.floor(min / 60) + ' h ' + (min % 60) + ' min' : min + ' min';
+}
+setInterval(() => { if (state === 'menu') refreshStart(); }, 30000);
 function updateStreak() {
   const today = todayKey();
   if (stats.lastDay === today) return;
@@ -1423,7 +1429,7 @@ function refreshStart() {
   const ch = Math.ceil(stats.level / 10), inCh = (stats.level - 1) % 10;
   $('level-info').textContent = goalText(levelGoal(stats.level));
   $('chapter').innerHTML = `<span>${T.chapter} ${ch}</span><span class="dots">${Array.from({ length: 10 }, (_, i) => `<i class="${i < inCh ? 'on' : ''}"></i>`).join('')}</span><span>🎁</span>`;
-  $('daily-info').textContent = stats.dailyDay === todayKey() ? T.dailyDone + ' ' + stats.dailyBest : T.dailyNew;
+  $('daily-info').textContent = stats.dailyDay === todayKey() ? '👑 ' + stats.dailyBest + ' · ' + T.newIn.replace('%', untilMidnight()) : T.dailyNew;
 }
 function goMenu() { state = 'menu'; refreshStart(); show('screen-start'); }
 function drawHint() {
@@ -1563,6 +1569,7 @@ $('btn-howto-ok').onclick = () => { Audio.click(); if (game && state === 'pause'
 function renderMissions() {
   ensureMissions();
   $('mission-list').innerHTML = stats.missions.list.map(m => `<div class="mission ${m.done ? 'done' : ''}"><div class="mt">${missionText(m)}<div class="bar"><i style="width:${Math.round(m.have / m.n * 100)}%"></i></div></div><div class="rw">${m.done ? '✔' : m.have + '/' + m.n}<br>+60 🪙</div></div>`).join('')
+    + `<div class="mission-sub">⏳ ${T.newIn.replace('%', untilMidnight())}</div>`
     + `<h3 class="ach-h">🏅 ${T.achievements}</h3>`
     + ACH.map(([id, de, en, rw, prog]) => { const [h, n] = prog(); const done = stats.ach && stats.ach[id]; const k = Math.min(1, Math.max(0, h) / n);
       return `<div class="mission ach ${done ? 'done' : ''}"><div class="mt">${LANG === 'de' ? de : en}<div class="bar"><i style="width:${Math.round(k * 100)}%"></i></div></div><div class="rw">${done ? '✔' : '+' + rw + ' 🪙'}</div></div>`; }).join('');
