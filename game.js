@@ -62,7 +62,7 @@ const T = {
     h3: 'Ist die ganze Reihe EINE Farbe, gibt\'s PRISMA: alle Blöcke dieser Farbe auf dem Feld platzen mit! ★-Regenbogenblöcke zählen als jede Farbe.',
     h4: 'Räume Zug um Zug ab, um deine Combo hochzutreiben. Nach 3 Zügen ohne Abräumen ist sie weg.',
     sound: '🔊 Ton', music: '🎵 Musik', symbols: '🔷 Farbsymbole', vibe: '📳 Vibration', newBest: 'NEUER REKORD!', score: 'Punkte',
-    lines: 'Reihen', prismas: 'Prismas', maxCombo: 'Max Combo', streak: 'Tage in Folge',
+    lines: 'Reihen', prismas: 'Prismas', maxCombo: 'Max Combo', streak: 'Tage in Folge', streak1: 'Tag in Folge',
     dailyDone: 'Heute gespielt · Bestwert', dailyNew: 'Neues Puzzle heute!',
     words: ['', 'Gut!', 'Super!', 'Wahnsinn!', 'Unglaublich!', 'GÖTTLICH!'],
     prisma: 'PRISMA!', perfect: 'PERFEKT!', combo: 'Combo', dailyTitle: 'Tages-Challenge',
@@ -83,7 +83,7 @@ const T = {
     h3: 'If the whole line is ONE colour you get a PRISMA: every block of that colour on the board pops too! ★ rainbow blocks count as any colour.',
     h4: 'Clear on consecutive moves to build your combo. 3 moves without a clear and it\'s gone.',
     sound: '🔊 Sound', music: '🎵 Music', symbols: '🔷 Colour symbols', vibe: '📳 Vibration', newBest: 'NEW BEST!', score: 'Score',
-    lines: 'Lines', prismas: 'Prismas', maxCombo: 'Max combo', streak: 'day streak',
+    lines: 'Lines', prismas: 'Prismas', maxCombo: 'Max combo', streak: 'day streak', streak1: 'day streak',
     dailyDone: 'Played today · best', dailyNew: 'New puzzle today!',
     words: ['', 'Good!', 'Great!', 'Amazing!', 'Incredible!', 'GODLIKE!'],
     prisma: 'PRISMA!', perfect: 'PERFECT!', combo: 'Combo', dailyTitle: 'Daily challenge',
@@ -1313,7 +1313,7 @@ function updateStreak() {
   setTimeout(() => { toast('🔥 ' + T.dayBonus.replace('%', stats.streak) + ' +' + bonus + ' 🪙'); Audio.pop(8); }, 700);
 }
 function refreshStart() {
-  $('start-streak').textContent = stats.streak > 0 ? '🔥 ' + stats.streak + ' ' + T.streak : '';
+  $('start-streak').textContent = stats.streak > 0 ? '🔥 ' + stats.streak + ' ' + (stats.streak === 1 ? T.streak1 : T.streak) : '';
   ensureMissions();
   $('coins').textContent = stats.coins;
   const open = stats.missions.list.filter(m => !m.done).length;
