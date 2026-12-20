@@ -1294,6 +1294,7 @@ function loadGame(daily, level = 0) {
   if (daily && d.day !== todayKey()) return false;
   rand = daily ? mulberry32(hashStr('prisma-' + todayKey() + '-' + d.moves)) : Math.random;
   game = { grid: d.grid, gems: d.gems || new Array(N * N).fill(0), goal: d.goal || null, gemsGot: d.gemsGot || 0, level, tray: d.tray.map(t => t && SHAPES[t.s] ? { shape: SHAPES[t.s], color: t.c, appear: 0, gem: t.g === undefined ? -1 : t.g } : null), score: d.score, combo: d.combo, sinceClear: d.sinceClear, moves: d.moves, lines: d.lines, prismas: d.prismas, maxCombo: d.maxCombo, revived: d.revived, daily, over: false, won: false, bestAtStart: level ? (stats.levelBest[level] || 0) : daily ? stats.dailyBest : stats.best };
+  fx.particles.length = fx.texts.length = fx.dying.length = fx.rings.length = fx.beams.length = 0; fx.pops.clear();
   fx.flyGems = []; game.milestone = d.milestone || 0; game.recordShown = !!d.recordShown;
   if (game.tray.every(t => !t)) refillTray();
   displayScore = game.score;
@@ -1423,11 +1424,14 @@ function revive() {
   for (let k = 0; k < N * N; k++) {
     const x = k % N, y = (k / N) | 0;
     if ((y === bestRow || x === bestCol) && game.grid[k] !== -1) {
-      fx.dying.push({ x: L.bx + 6 + x * L.cell, y: L.by + 6 + y * L.cell, color: game.grid[k], t0: time + 0.3 + Math.abs(x - bestCol) * 0.03 + Math.abs(y - bestRow) * 0.03 });
+      const d = 0.3 + Math.abs(x - bestCol) * 0.03 + Math.abs(y - bestRow) * 0.03;
+      fx.dying.push({ x: L.bx + 6 + x * L.cell, y: L.by + 6 + y * L.cell, color: game.grid[k], t0: time + d });
+      if (game.gems[k]) collectGem(k, L.bx + 6 + x * L.cell, L.by + 6 + y * L.cell, d);
       game.grid[k] = -1;
     }
   }
   stats.games--; saveStats();
+  if (game.goal && game.goal.have >= game.goal.target) { layoutTray(); state = 'play'; show(null); winLevel(); return; }
   layoutTray();
   state = 'play'; show(null);
   Audio.prisma(); fx.shake = 10;
