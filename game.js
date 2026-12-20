@@ -1078,7 +1078,12 @@ function drawParticles(dt) {
     if (p.flat) {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color.base; ctx.globalAlpha = Math.min(1, k * 2);
       ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2); ctx.restore(); ctx.globalAlpha = 1;
-    } else drawBlock(p.color, p.x - p.size / 2, p.y - p.size / 2, p.size, Math.min(1, k * 1.6), 1, p.rot);
+    } else {
+      ctx.globalAlpha = Math.min(1, k * 1.6);
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.drawImage(blockSprite(p.color, 18), -p.size / 2, -p.size / 2, p.size, p.size);
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
   }
 }
 function drawTexts() {
@@ -1303,6 +1308,7 @@ function startGame(daily, level = 0) {
   if (daily && stats.dailyDay !== todayKey()) { stats.dailyDay = todayKey(); stats.dailyBest = 0; saveStats(); }
   if (!loadGame(daily, level)) newGame(daily, level);
   state = 'play'; show(null);
+  if (!game.tray.some(p => p && fitsAnywhere(game.grid, p.shape))) { checkOver(); return; }
   if (!stats.tutorial) { stats.tutorial = true; saveStats(); show('screen-howto'); state = 'pause'; game.hint = true; }
 }
 function showGameOver() {
