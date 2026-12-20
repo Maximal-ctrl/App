@@ -484,6 +484,15 @@ function newGame(daily = false, level = 0) {
     revived: false, daily, level, over: false, won: false,
     bestAtStart: level ? (stats.levelBest[level] || 0) : daily ? stats.dailyBest : stats.best,
   };
+  if (daily) {
+    const r = mulberry32(hashStr('prisma-daily-board-' + todayKey()));
+    let pat = PATTERNS[Math.floor(r() * PATTERNS.length)].map(row => [...row]);
+    if (r() < 0.5) pat = pat.slice().reverse();
+    const perm = [0, 1, 2, 3, 4, 5].sort(() => r() - 0.5);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const ch = pat[y][x]; if (ch !== '.' && ch !== '#') game.grid[idx(x, y)] = perm['abcd'.indexOf(ch)]; }
+    for (let y = 0; y < N; y++) if ([...Array(N).keys()].every(x => game.grid[idx(x, y)] !== -1)) game.grid[idx(0, y)] = -1;
+    for (let x = 0; x < N; x++) if ([...Array(N).keys()].every(y => game.grid[idx(x, y)] !== -1)) game.grid[idx(x, 0)] = -1;
+  }
   if (level) {
     setupLevel(level);
     if (game.goal.type === 'prisma') tip('prisma');
