@@ -61,12 +61,12 @@ const T = {
     h2: 'Fülle eine Reihe oder Spalte komplett – sie explodiert.',
     h3: 'Ist die ganze Reihe EINE Farbe, gibt\'s PRISMA: alle Blöcke dieser Farbe auf dem Feld platzen mit! ★-Regenbogenblöcke zählen als jede Farbe.',
     h4: 'Räume Zug um Zug ab, um deine Combo hochzutreiben. Nach 3 Zügen ohne Abräumen ist sie weg.',
-    sound: '🔊 Ton', vibe: '📳 Vibration', newBest: 'NEUER REKORD!', score: 'Punkte',
+    sound: '🔊 Ton', music: '🎵 Musik', symbols: '🔷 Farbsymbole', vibe: '📳 Vibration', newBest: 'NEUER REKORD!', score: 'Punkte',
     lines: 'Reihen', prismas: 'Prismas', maxCombo: 'Max Combo', streak: 'Tage in Folge',
     dailyDone: 'Heute gespielt · Bestwert', dailyNew: 'Neues Puzzle heute!',
     words: ['', 'Gut!', 'Super!', 'Wahnsinn!', 'Unglaublich!', 'GÖTTLICH!'],
     prisma: 'PRISMA!', perfect: 'PERFEKT!', combo: 'Combo', dailyTitle: 'Tages-Challenge',
-    share: 'Teilen', shareText: 'Ich habe % Punkte in PRISMA geschafft! Schaffst du mehr? 🌈', shareLevel: 'Ich hänge in PRISMA bei Level % fest. Schaffst du es? 🌈', copied: 'Link kopiert!', missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
+    share: 'Teilen', shareText: 'Ich habe % Punkte in PRISMA geschafft! Schaffst du mehr? 🌈', shareLevel: 'Ich hänge in PRISMA bei Level % fest. Schaffst du es? 🌈', copied: 'Link kopiert!', noSpace: 'Kein Platz!', missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
     mDone: 'Aufgabe erledigt!', allDone: 'Alle Aufgaben! +100 🪙', equip: 'Benutzen', equipped: 'Aktiv', notEnough: 'Nicht genug Münzen',
     m: { lines: 'Räume % Reihen ab', prisma: 'Schaffe % PRISMA', combo: 'Erreiche Combo x%', score: '% Punkte in einer Runde', games: 'Spiele % Runden', gems: 'Sammle % 💎', levels: 'Schaffe % Level', big: '% mal 2+ Reihen auf einmal' },
     level: 'Level', levelDone: 'GESCHAFFT!', levelFail: 'Level gescheitert', almost: 'Es fehlten nur noch %!', pointsWord: 'Punkte',
@@ -82,12 +82,12 @@ const T = {
     h2: 'Fill a whole row or column – it explodes.',
     h3: 'If the whole line is ONE colour you get a PRISMA: every block of that colour on the board pops too! ★ rainbow blocks count as any colour.',
     h4: 'Clear on consecutive moves to build your combo. 3 moves without a clear and it\'s gone.',
-    sound: '🔊 Sound', vibe: '📳 Vibration', newBest: 'NEW BEST!', score: 'Score',
+    sound: '🔊 Sound', music: '🎵 Music', symbols: '🔷 Colour symbols', vibe: '📳 Vibration', newBest: 'NEW BEST!', score: 'Score',
     lines: 'Lines', prismas: 'Prismas', maxCombo: 'Max combo', streak: 'day streak',
     dailyDone: 'Played today · best', dailyNew: 'New puzzle today!',
     words: ['', 'Good!', 'Great!', 'Amazing!', 'Incredible!', 'GODLIKE!'],
     prisma: 'PRISMA!', perfect: 'PERFECT!', combo: 'Combo', dailyTitle: 'Daily challenge',
-    share: 'Share', shareText: 'I scored % points in PRISMA! Can you beat me? 🌈', shareLevel: 'I\'m stuck on level % in PRISMA. Can you beat it? 🌈', copied: 'Link copied!', missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
+    share: 'Share', shareText: 'I scored % points in PRISMA! Can you beat me? 🌈', shareLevel: 'I\'m stuck on level % in PRISMA. Can you beat it? 🌈', copied: 'Link copied!', noSpace: 'No space!', missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
     mDone: 'Mission complete!', allDone: 'All missions! +100 🪙', equip: 'Use', equipped: 'Active', notEnough: 'Not enough coins',
     m: { lines: 'Clear % lines', prisma: 'Make % PRISMA', combo: 'Reach combo x%', score: 'Score % in one game', games: 'Play % games', gems: 'Collect % 💎', levels: 'Beat % levels', big: 'Clear 2+ lines at once % times' },
     level: 'Level', levelDone: 'COMPLETE!', levelFail: 'Level failed', almost: 'Only % to go!', pointsWord: 'points',
@@ -104,7 +104,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('prisma_' + k, JSON.stringify(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem('prisma_' + k); } catch (e) {} },
 };
-const settings = Object.assign({ sound: true, vibe: true, skin: 'jelly' }, store.get('settings', {}));
+const settings = Object.assign({ sound: true, music: true, vibe: true, symbols: false, skin: 'jelly' }, store.get('settings', {}));
 const stats = Object.assign({ coins: 0, skins: ['jelly'], missions: null, level: 1, levelBest: {}, best: 0, games: 0, lines: 0, prismas: 0, lastDay: '', streak: 0, dailyDay: '', dailyBest: 0, tutorial: false }, store.get('stats', {}));
 function saveStats() { store.set('stats', stats); }
 
@@ -192,7 +192,32 @@ const Audio = (() => {
   }
   const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31];
   const note = (i, base = 523.25) => base * Math.pow(2, SCALE[Math.min(i, SCALE.length - 1)] / 12);
+  // soft generative background music
+  let musicTimer = null, nextBeat = 0, beat = 0;
+  const CHORDS = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]]; // C Am F G
+  const PENTA = [0, 2, 4, 7, 9, 12, 14, 16];
+  function musicTick() {
+    if (!ac || !settings.music || !settings.sound) return;
+    while (nextBeat < ac.currentTime + 0.3) {
+      const when = nextBeat - ac.currentTime;
+      const chord = CHORDS[Math.floor(beat / 8) % CHORDS.length];
+      if (beat % 8 === 0) chord.forEach(n => tone(261.6 * Math.pow(2, (n - 12) / 12), 3.6, 'sine', 0.035, Math.max(0, when)));
+      if (beat % 2 === 0 && Math.random() < 0.55) {
+        const n = PENTA[Math.floor(Math.random() * PENTA.length)];
+        tone(523.25 * Math.pow(2, n / 12), 0.35, 'triangle', 0.025, Math.max(0, when));
+      }
+      if (beat % 4 === 0) tone(65.4 * Math.pow(2, chord[0] / 12), 0.5, 'sine', 0.05, Math.max(0, when));
+      nextBeat += 0.25; beat++;
+    }
+  }
+  function startMusic() {
+    if (musicTimer || !ensure()) return;
+    nextBeat = ac.currentTime + 0.1;
+    musicTimer = setInterval(musicTick, 100);
+  }
+  function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
   return {
+    startMusic, stopMusic,
     unlock: ensure,
     pick() { tone(660, 0.06, 'triangle', 0.12); },
     drop() { tone(220, 0.09, 'triangle', 0.3, 0, 0.6); noise(0.05, 0.08, 0, 2500); },
@@ -260,7 +285,7 @@ const SKINS = [
 ];
 function blockSprite(color, size, skin) {
   skin = skin || settings.skin || 'jelly';
-  const key = skin + '|' + color.base + '|' + Math.round(size * DPR);
+  const key = skin + '|' + color.base + '|' + Math.round(size * DPR) + (settings.symbols ? 's' : '');
   let c = spriteCache.get(key);
   if (c) return c;
   const px = Math.max(4, Math.round(size * DPR));
@@ -330,6 +355,19 @@ function blockSprite(color, size, skin) {
     g.fillStyle = 'rgba(255,255,255,0.75)';
     rr(px * 0.16, px * 0.1, px * 0.22, px * 0.08, px * 0.04); g.fill();
     rr(px * 0.12, px * 0.12, px * 0.08, px * 0.16, px * 0.04); g.fill();
+  }
+  const ci = COLORS.indexOf(color);
+  if (settings.symbols && ci >= 0) {
+    const cx = px / 2, cy = px * 0.47, R = px * 0.17;
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = px * 0.03;
+    g.beginPath();
+    if (ci === 0) g.arc(cx, cy, R, 0, Math.PI * 2);
+    else if (ci === 1) { g.moveTo(cx, cy - R * 1.1); g.lineTo(cx + R * 1.1, cy + R * 0.9); g.lineTo(cx - R * 1.1, cy + R * 0.9); g.closePath(); }
+    else if (ci === 2) g.rect(cx - R * 0.9, cy - R * 0.9, R * 1.8, R * 1.8);
+    else if (ci === 3) { g.moveTo(cx, cy - R * 1.2); g.lineTo(cx + R, cy); g.lineTo(cx, cy + R * 1.2); g.lineTo(cx - R, cy); g.closePath(); }
+    else if (ci === 4) { const t = R * 0.4; g.rect(cx - t, cy - R * 1.1, 2 * t, R * 2.2); g.rect(cx - R * 1.1, cy - t, R * 2.2, 2 * t); }
+    else { g.moveTo(cx - R, cy - R); g.lineTo(cx + R, cy + R); g.moveTo(cx + R, cy - R); g.lineTo(cx - R, cy + R); g.lineWidth = px * 0.09; g.strokeStyle = 'rgba(255,255,255,.85)'; g.stroke(); g.beginPath(); }
+    g.fill(); 
   }
   spriteCache.set(key, c);
   return c;
@@ -532,12 +570,12 @@ function pickShape(excludeBig) {
 // colour choice: mostly random but nudged towards colours that can still make a PRISMA line
 function pickColor(grid) {
   if (game && game.moves > 4 && rand() < 0.035) return WILD;
-  if (rand() < 0.55) {
+  if (rand() < 0.4) {
     const cand = [];
     const consider = (cells) => {
       let c0 = -1, cnt = 0;
       for (const v of cells) { if (v === -1 || v === WILD) continue; if (v >= COLORS.length) return; if (c0 === -1) c0 = v; else if (v !== c0) return; cnt++; }
-      if (c0 >= 0 && cnt >= 2) for (let k = 0; k < cnt; k++) cand.push(c0);
+      if (c0 >= 0 && cnt >= 3) for (let k = 0; k < cnt - 2; k++) cand.push(c0);
     };
     for (let y = 0; y < N; y++) consider(grid.slice(y * N, y * N + N));
     for (let x = 0; x < N; x++) { const col = []; for (let y = 0; y < N; y++) col.push(grid[idx(x, y)]); consider(col); }
@@ -748,6 +786,7 @@ function checkOver() {
     for (let k = 0; k < N * N; k++) if (game.grid[k] !== -1) cells.push(k);
     cells.sort((a, b) => (b / N | 0) - (a / N | 0) || (a % N) - (b % N));
     game.greyOrder = new Map(cells.map((k, i) => [k, time + i * 0.012]));
+    addText(T.noSpace, W / 2, L.by + L.bs / 2, { size: 44, color: '#fff', stroke: '#5a1030', life: 1.6, rise: 0, delay: 0.3, kind: 'word' });
     if (!window.__sim) setTimeout(showGameOver, 1100 + cells.length * 6);
   }
 }
@@ -839,6 +878,13 @@ function drawBackground() {
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, '#2a1d6e'); g.addColorStop(0.55, '#1d1552'); g.addColorStop(1, '#130d38');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // fever glow: the hotter the combo, the warmer the sky
+  fx.heat = (fx.heat || 0) + (((game && state !== 'menu' ? Math.min(game.combo, 8) : 0) / 8) - (fx.heat || 0)) * 0.05;
+  if (fx.heat > 0.02) {
+    const rg = ctx.createRadialGradient(W / 2, H, 0, W / 2, H, H * 0.9);
+    rg.addColorStop(0, `rgba(255,110,40,${0.35 * fx.heat})`); rg.addColorStop(1, 'rgba(255,60,120,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+  }
   for (const s of bgStars) {
     const a = 0.25 + 0.25 * Math.sin(time * s.s * 3 + s.p);
     ctx.fillStyle = `rgba(255,255,255,${a})`;
@@ -851,6 +897,11 @@ function drawBoard() {
   const { bx, by, bs, cell } = L;
   // panel
   roundRect(bx - 4, by - 4, bs + 8, bs + 8, 20); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fill();
+  if (game.combo >= 3) {
+    const k = Math.min(1, (game.combo - 2) / 5);
+    ctx.save(); ctx.shadowColor = `hsl(${(time * 120) % 360},100%,60%)`; ctx.shadowBlur = 18 + 22 * k * (0.7 + 0.3 * Math.sin(time * 8));
+    roundRect(bx, by, bs, bs, 16); ctx.strokeStyle = `hsla(${(time * 120) % 360},100%,65%,${0.5 + 0.5 * k})`; ctx.lineWidth = 3 + 3 * k; ctx.stroke(); ctx.restore();
+  }
   roundRect(bx, by, bs, bs, 16); ctx.fillStyle = '#16103f'; ctx.fill();
   ctx.strokeStyle = 'rgba(140,120,255,.35)'; ctx.lineWidth = 2; ctx.stroke();
   // empty cells
@@ -1206,7 +1257,7 @@ function drawHint() {
   ctx.globalAlpha = 1;
 }
 function startGame(daily, level = 0) {
-  Audio.unlock(); Audio.click();
+  Audio.unlock(); Audio.click(); if (settings.music) Audio.startMusic();
   updateStreak();
   if (daily && stats.dailyDay !== todayKey()) { stats.dailyDay = todayKey(); stats.dailyBest = 0; saveStats(); }
   if (!loadGame(daily, level)) newGame(daily, level);
@@ -1345,10 +1396,14 @@ $('btn-shop-ok').onclick = () => { Audio.click(); goMenu(); };
 function refreshToggles() {
   $('tg-sound').textContent = T.sound; $('tg-sound').classList.toggle('off', !settings.sound);
   $('tg-vibe').textContent = T.vibe; $('tg-vibe').classList.toggle('off', !settings.vibe);
+  $('tg-music').textContent = T.music; $('tg-music').classList.toggle('off', !settings.music);
+  $('tg-sym').textContent = T.symbols; $('tg-sym').classList.toggle('off', !settings.symbols);
 }
 $('tg-sound').onclick = () => { settings.sound = !settings.sound; store.set('settings', settings); refreshToggles(); Audio.click(); };
+$('tg-music').onclick = () => { settings.music = !settings.music; store.set('settings', settings); refreshToggles(); if (settings.music) Audio.startMusic(); else Audio.stopMusic(); };
+$('tg-sym').onclick = () => { settings.symbols = !settings.symbols; store.set('settings', settings); spriteCache = new Map(); refreshToggles(); Audio.click(); };
 $('tg-vibe').onclick = () => { settings.vibe = !settings.vibe; store.set('settings', settings); refreshToggles(); vibrate(20); };
-document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') { state = 'pause'; refreshToggles(); show('screen-pause'); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { Audio.stopMusic(); if (state === 'play') { state = 'pause'; refreshToggles(); show('screen-pause'); } } else if (settings.music && state !== 'menu') Audio.startMusic(); });
 
 window.addEventListener('resize', resize);
 resize();
