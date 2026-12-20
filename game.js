@@ -1424,7 +1424,7 @@ refreshStart();
 show('screen-start');
 requestAnimationFrame(frame);
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && window.self === window.top) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 

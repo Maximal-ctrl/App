@@ -21,9 +21,9 @@ canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
   position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 18px; padding: 24px;
   background: radial-gradient(ellipse at 50% 30%, rgba(60,40,140,.92), rgba(16,10,44,.97));
-  opacity: 0; pointer-events: none; transition: opacity .25s ease;
+  opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s;
 }
-.screen.visible { opacity: 1; pointer-events: auto; }
+.screen.visible { opacity: 1; pointer-events: auto; visibility: visible; transition: opacity .25s ease; }
 #screen-pause, #screen-over, #screen-howto { background: rgba(10,6,30,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 
 .panel {
@@ -127,3 +127,5 @@ canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
 #screen-missions .panel, #screen-shop .panel { max-height: 90vh; overflow-y: auto; }
 
 .small-row.center { width: 100%; }
+
+@media (prefers-reduced-motion: reduce) { .logo span, .stars, .big-btn.gold.pulse, .newbest { animation: none; } }
