@@ -66,7 +66,7 @@ const T = {
     dailyDone: 'Heute gespielt · Bestwert', dailyNew: 'Neues Puzzle heute!',
     words: ['', 'Gut!', 'Super!', 'Wahnsinn!', 'Unglaublich!', 'GÖTTLICH!'],
     prisma: 'PRISMA!', perfect: 'PERFEKT!', combo: 'Combo', dailyTitle: 'Tages-Challenge',
-    share: 'Teilen', shareText: 'Ich habe % Punkte in PRISMA geschafft! Schaffst du mehr? 🌈', shareLevel: 'Ich hänge in PRISMA bei Level % fest. Schaffst du es? 🌈', copied: 'Link kopiert!', noSpace: 'Kein Platz!', tips: { wild: 'Der ★-Block ist ein Joker – er zählt als jede Farbe!', prisma: 'Tipp: Fülle eine Reihe nur mit EINER Farbe!', gems: 'Diamanten sammelst du, wenn ihre Reihe explodiert.', stone: 'Graue Steine verschwinden nur, wenn ihre Reihe voll ist.' }, achievements: 'Erfolge', dayBonus: 'Tag % in Folge!', chest: 'Kapitel-Truhe', chapter: 'Kapitel', missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
+    share: 'Teilen', shareText: 'Ich habe % Punkte in PRISMA geschafft! Schaffst du mehr? 🌈', shareLevel: 'Ich hänge in PRISMA bei Level % fest. Schaffst du es? 🌈', copied: 'Link kopiert!', noSpace: 'Kein Platz!', shuffleOver: '🔄 Neu mischen', hammerTip: 'Tippe auf einen Block, um ihn zu zerschlagen', tips: { wild: 'Der ★-Block ist ein Joker – er zählt als jede Farbe!', prisma: 'Tipp: Fülle eine Reihe nur mit EINER Farbe!', gems: 'Diamanten sammelst du, wenn ihre Reihe explodiert.', stone: 'Graue Steine verschwinden nur, wenn ihre Reihe voll ist.' }, achievements: 'Erfolge', dayBonus: 'Tag % in Folge!', chest: 'Kapitel-Truhe', chapter: 'Kapitel', missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
     mDone: 'Aufgabe erledigt!', allDone: 'Alle Aufgaben! +100 🪙', equip: 'Benutzen', equipped: 'Aktiv', notEnough: 'Nicht genug Münzen',
     m: { lines: 'Räume % Reihen ab', prisma: 'Schaffe % PRISMA', combo: 'Erreiche Combo x%', score: '% Punkte in einer Runde', games: 'Spiele % Runden', gems: 'Sammle % 💎', levels: 'Schaffe % Level', big: '% mal 2+ Reihen auf einmal' },
     level: 'Level', levelDone: 'GESCHAFFT!', levelFail: 'Level gescheitert', almost: 'Es fehlten nur noch %!', pointsWord: 'Punkte',
@@ -87,7 +87,7 @@ const T = {
     dailyDone: 'Played today · best', dailyNew: 'New puzzle today!',
     words: ['', 'Good!', 'Great!', 'Amazing!', 'Incredible!', 'GODLIKE!'],
     prisma: 'PRISMA!', perfect: 'PERFECT!', combo: 'Combo', dailyTitle: 'Daily challenge',
-    share: 'Share', shareText: 'I scored % points in PRISMA! Can you beat me? 🌈', shareLevel: 'I\'m stuck on level % in PRISMA. Can you beat it? 🌈', copied: 'Link copied!', noSpace: 'No space!', tips: { wild: 'The ★ block is a joker – it counts as any colour!', prisma: 'Tip: fill a line with ONE colour only!', gems: 'Gems are collected when their line explodes.', stone: 'Grey stones only vanish when their line is full.' }, achievements: 'Achievements', dayBonus: 'Day % streak!', chest: 'Chapter chest', chapter: 'Chapter', missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
+    share: 'Share', shareText: 'I scored % points in PRISMA! Can you beat me? 🌈', shareLevel: 'I\'m stuck on level % in PRISMA. Can you beat it? 🌈', copied: 'Link copied!', noSpace: 'No space!', shuffleOver: '🔄 New pieces', hammerTip: 'Tap a block to smash it', tips: { wild: 'The ★ block is a joker – it counts as any colour!', prisma: 'Tip: fill a line with ONE colour only!', gems: 'Gems are collected when their line explodes.', stone: 'Grey stones only vanish when their line is full.' }, achievements: 'Achievements', dayBonus: 'Day % streak!', chest: 'Chapter chest', chapter: 'Chapter', missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
     mDone: 'Mission complete!', allDone: 'All missions! +100 🪙', equip: 'Use', equipped: 'Active', notEnough: 'Not enough coins',
     m: { lines: 'Clear % lines', prisma: 'Make % PRISMA', combo: 'Reach combo x%', score: 'Score % in one game', games: 'Play % games', gems: 'Collect % 💎', levels: 'Beat % levels', big: 'Clear 2+ lines at once % times' },
     level: 'Level', levelDone: 'COMPLETE!', levelFail: 'Level failed', almost: 'Only % to go!', pointsWord: 'points',
@@ -105,7 +105,7 @@ const store = {
   del(k) { try { localStorage.removeItem('prisma_' + k); } catch (e) {} },
 };
 const settings = Object.assign({ sound: true, music: true, vibe: true, symbols: false, skin: 'jelly' }, store.get('settings', {}));
-const stats = Object.assign({ coins: 0, skins: ['jelly'], missions: null, level: 1, levelBest: {}, best: 0, games: 0, lines: 0, prismas: 0, lastDay: '', streak: 0, dailyDay: '', dailyBest: 0, tutorial: false }, store.get('stats', {}));
+const stats = Object.assign({ boosters: { hammer: 2, shuffle: 2 }, coins: 0, skins: ['jelly'], missions: null, level: 1, levelBest: {}, best: 0, games: 0, lines: 0, prismas: 0, lastDay: '', streak: 0, dailyDay: '', dailyBest: 0, tutorial: false }, store.get('stats', {}));
 function saveStats() { store.set('stats', stats); }
 
 // ---------------------------------------------------------------- missions & coins
@@ -927,6 +927,7 @@ function updateDragTarget() {
 cvs.addEventListener('pointerdown', e => {
   Audio.unlock();
   if (state !== 'play' || drag) return;
+  if (hammerMode) { hammerAt(e.clientX, e.clientY); return; }
   const i = slotAt(e.clientX, e.clientY);
   if (i < 0) return;
   cvs.setPointerCapture && cvs.setPointerCapture(e.pointerId);
@@ -952,6 +953,59 @@ function endDrag(e) {
 }
 cvs.addEventListener('pointerup', endDrag);
 cvs.addEventListener('pointercancel', endDrag);
+
+// ---------------------------------------------------------------- boosters
+const BOOST_PRICE = { hammer: 80, shuffle: 60 };
+let hammerMode = false;
+function refreshBoosters() {
+  const el = $('boosters');
+  const visible = game && (state === 'play') && !game.daily;
+  el.style.display = visible ? '' : 'none';
+  el.classList.toggle('land', !!L.land);
+  for (const b of ['hammer', 'shuffle']) {
+    const n = stats.boosters[b] || 0, c = $('bc-' + b);
+    c.textContent = n > 0 ? n : '🪙' + BOOST_PRICE[b];
+    c.classList.toggle('price', n <= 0);
+  }
+  $('b-hammer').classList.toggle('on', hammerMode);
+}
+function useBooster(b, any) {
+  if (!any && (state !== 'play' || drag)) return false;
+  if ((stats.boosters[b] || 0) > 0) { stats.boosters[b]--; }
+  else if (stats.coins >= BOOST_PRICE[b]) { stats.coins -= BOOST_PRICE[b]; }
+  else { toast(T.notEnough); Audio.bad(); return false; }
+  saveStats(); return true;
+}
+function hammerAt(x, y) {
+  const gx = Math.floor((x - L.bx - 6) / L.cell), gy = Math.floor((y - L.by - 6) / L.cell);
+  if (gx < 0 || gy < 0 || gx >= N || gy >= N) { hammerMode = false; refreshBoosters(); return; }
+  const k = idx(gx, gy);
+  if (game.grid[k] === -1) return;
+  if (!useBooster('hammer')) { hammerMode = false; refreshBoosters(); return; }
+  hammerMode = false;
+  const px = L.bx + 6 + gx * L.cell, py = L.by + 6 + gy * L.cell;
+  fx.dying.push({ x: px, y: py, color: game.grid[k], t0: time, prisma: true });
+  if (game.gems[k]) collectGem(k, px, py, 0);
+  game.grid[k] = -1;
+  fx.shake = 8; Audio.drop(); Audio.pop(5); vibrate(30);
+  refreshBoosters(); saveGame();
+  if (game.goal && game.goal.have >= game.goal.target) winLevel();
+}
+document.getElementById('b-hammer').onclick = () => {
+  if (state !== 'play') return;
+  Audio.click();
+  if (!hammerMode && !(stats.boosters.hammer > 0) && stats.coins < BOOST_PRICE.hammer) { toast(T.notEnough); Audio.bad(); return; }
+  hammerMode = !hammerMode;
+  if (hammerMode) toast('🔨 ' + T.hammerTip);
+  refreshBoosters();
+};
+document.getElementById('b-shuffle').onclick = () => {
+  if (state !== 'play' || drag) return;
+  if (!useBooster('shuffle')) return;
+  Audio.clear(1, 3); hammerMode = false;
+  refillTray(true);
+  refreshBoosters(); saveGame();
+};
 
 // ---------------------------------------------------------------- render
 const bgStars = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.4, s: Math.random() * 0.5 + 0.2, p: Math.random() * 6 }));
@@ -1304,7 +1358,7 @@ function loadGame(daily, level = 0) {
 
 // ---------------------------------------------------------------- screens
 const $ = id => document.getElementById(id);
-function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('visible', s.id === id)); $('hud-buttons').style.display = id ? 'none' : ''; }
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('visible', s.id === id)); $('hud-buttons').style.display = id ? 'none' : ''; hammerMode = false; setTimeout(refreshBoosters, 0); }
 const toastQ = [];
 function toast(msg) { toastQ.push(msg); if (toastQ.length === 1) nextToast(); }
 function nextToast() {
@@ -1400,6 +1454,9 @@ function showGameOver() {
     $('over-score').textContent = (g.type === 'score' ? game.score : g.have) + '/' + g.target;
     $('over-miss').textContent = left > 0 && left <= Math.max(2, g.target * 0.3) ? T.almost.replace('%', left + ' ' + goalUnit(g, left)) : '';
   } else $('over-miss').textContent = !newBest && miss > 0 && miss < prevBest * 0.35 ? T.missBy.replace('%', miss) : '';
+  const so = $('btn-shuffle-over');
+  so.style.display = !game.daily && ((stats.boosters.shuffle || 0) > 0 || stats.coins >= BOOST_PRICE.shuffle) ? '' : 'none';
+  $('so-sub').textContent = (stats.boosters.shuffle || 0) > 0 ? '×' + stats.boosters.shuffle : '🪙 ' + BOOST_PRICE.shuffle;
   const rv = $('btn-revive');
   rv.style.display = game.revived ? 'none' : '';
   rv.classList.add('pulse');
@@ -1461,6 +1518,13 @@ function showWin() {
   show('screen-win');
 }
 $('btn-revive').onclick = () => revive();
+$('btn-shuffle-over').onclick = () => {
+  if (!game || !useBooster('shuffle', true)) return;
+  game.over = false; game.greyOrder = null; stats.games--; saveStats();
+  state = 'play'; show(null);
+  refillTray(true); Audio.clear(1, 3); saveGame();
+  setTimeout(() => { if (state === 'play') checkOver(); }, 50);
+};
 $('btn-share').onclick = async () => {
   Audio.click();
   const text = game.level ? T.shareLevel.replace('%', game.level) : T.shareText.replace('%', game.score);
