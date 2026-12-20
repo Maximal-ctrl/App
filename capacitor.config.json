@@ -1,0 +1,8 @@
+{
+  "appId": "com.prisma.blockpuzzle",
+  "appName": "PRISMA",
+  "webDir": "www",
+  "backgroundColor": "#1b1446",
+  "ios": { "contentInset": "never" },
+  "android": { "backgroundColor": "#1b1446" }
+}
