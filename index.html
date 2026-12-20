@@ -27,11 +27,11 @@
   <div class="logo" id="logo"></div>
   <div class="tagline" data-i18n="tagline"></div>
   <div class="mode-list">
-    <button class="big-btn" id="btn-play"><span data-i18n="play"></span></button>
+    <button class="big-btn gold" id="btn-level"><span id="level-label">LEVEL 1</span><small id="level-info"></small></button>
+    <button class="big-btn" id="btn-play"><span data-i18n="endless"></span><small id="endless-info"></small></button>
     <button class="big-btn alt" id="btn-daily"><span data-i18n="daily"></span><small id="daily-info"></small></button>
   </div>
   <div class="start-stats">
-    <div><span class="crown">👑</span> <b id="start-best">0</b></div>
     <div id="start-streak"></div>
   </div>
   <button class="link-btn" id="btn-howto" data-i18n="howto"></button>
@@ -58,9 +58,23 @@
     <div class="over-score" id="over-score">0</div>
     <div class="over-best"><span class="crown">👑</span> <span id="over-best">0</span></div>
     <div class="over-stats" id="over-stats"></div>
+    <div class="over-miss" id="over-miss"></div>
     <button class="big-btn gold" id="btn-revive"><span data-i18n="revive"></span><small data-i18n="reviveSub"></small></button>
     <button class="big-btn" id="btn-again"><span data-i18n="again"></span></button>
     <button class="link-btn" id="btn-home2" data-i18n="home"></button>
+  </div>
+</div>
+
+<!-- Level won -->
+<div id="screen-win" class="screen">
+  <div class="panel">
+    <div class="stars">⭐⭐⭐</div>
+    <h2 id="win-title">Level</h2>
+    <div class="win-sub" data-i18n="levelDone"></div>
+    <div class="over-score" id="win-score">0</div>
+    <div class="win-next" id="win-next"></div>
+    <button class="big-btn" id="btn-next"><span data-i18n="next"></span></button>
+    <button class="link-btn" id="btn-home3" data-i18n="home"></button>
   </div>
 </div>
 

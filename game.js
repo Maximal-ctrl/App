@@ -63,7 +63,9 @@ const T = {
     dailyDone: 'Heute gespielt · Bestwert', dailyNew: 'Neues Puzzle heute!',
     words: ['', 'Gut!', 'Super!', 'Wahnsinn!', 'Unglaublich!', 'GÖTTLICH!'],
     prisma: 'PRISMA!', perfect: 'PERFEKT!', combo: 'Combo', dailyTitle: 'Tages-Challenge',
-    saved: 'Spielstand gespeichert', clear: 'FELD LEER!',
+    level: 'Level', levelDone: 'GESCHAFFT!', levelFail: 'Level gescheitert', almost: 'Es fehlten nur noch %!', pointsWord: 'Punkte',
+    goalGems: 'Sammle % 💎', goalScore: 'Erreiche % Punkte', goalPrisma: 'Schaffe % PRISMA', next: 'WEITER', endless: 'ENDLOS',
+    saved: 'Spielstand gespeichert', missBy: 'Nur noch % Punkte bis zum Rekord!', clear: 'FELD LEER!',
   },
   en: {
     tagline: 'Drag blocks onto the grid. Full lines explode. One colour = PRISMA!',
@@ -79,7 +81,9 @@ const T = {
     dailyDone: 'Played today · best', dailyNew: 'New puzzle today!',
     words: ['', 'Good!', 'Great!', 'Amazing!', 'Incredible!', 'GODLIKE!'],
     prisma: 'PRISMA!', perfect: 'PERFECT!', combo: 'Combo', dailyTitle: 'Daily challenge',
-    saved: 'Game saved', clear: 'BOARD CLEAR!',
+    level: 'Level', levelDone: 'COMPLETE!', levelFail: 'Level failed', almost: 'Only % to go!', pointsWord: 'points',
+    goalGems: 'Collect % 💎', goalScore: 'Reach % points', goalPrisma: 'Make % PRISMA', next: 'NEXT', endless: 'ENDLESS',
+    saved: 'Game saved', missBy: 'Only % points short of your best!', clear: 'BOARD CLEAR!',
   },
 }[LANG];
 document.documentElement.lang = LANG;
@@ -92,7 +96,7 @@ const store = {
   del(k) { try { localStorage.removeItem('prisma_' + k); } catch (e) {} },
 };
 const settings = Object.assign({ sound: true, vibe: true }, store.get('settings', {}));
-const stats = Object.assign({ best: 0, games: 0, lines: 0, prismas: 0, lastDay: '', streak: 0, dailyDay: '', dailyBest: 0, tutorial: false }, store.get('stats', {}));
+const stats = Object.assign({ level: 1, levelBest: {}, best: 0, games: 0, lines: 0, prismas: 0, lastDay: '', streak: 0, dailyDay: '', dailyBest: 0, tutorial: false }, store.get('stats', {}));
 function saveStats() { store.set('stats', stats); }
 
 // ---------------------------------------------------------------- RNG
@@ -182,20 +186,23 @@ function resize() {
   W = window.innerWidth; H = window.innerHeight;
   cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const topSafe = 12 + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
-  const hud = Math.max(110, H * 0.15);
-  const availH = H - hud - Math.max(170, H * 0.24);
-  const bs = Math.min(W * 0.94, availH, 560);
+  const cs = getComputedStyle(document.documentElement);
+  const sat = parseInt(cs.getPropertyValue('--sat')) || 0, sab = parseInt(cs.getPropertyValue('--sab')) || 0;
+  const minHud = 128 + sat, minTray = Math.max(180, H * 0.2) + sab;
+  const bs = Math.max(200, Math.min(W * 0.95, H - minHud - minTray, 560));
   L.cell = Math.floor((bs - 12) / N);
   L.bs = L.cell * N + 12;
+  const extra = Math.max(0, H - minHud - minTray - L.bs);
+  const hud = minHud + extra * 0.45;
   L.bx = Math.round((W - L.bs) / 2);
-  L.by = Math.round(hud + topSafe * 0);
-  L.scoreY = hud * 0.58;
-  L.trayY = L.by + L.bs + 14;
-  L.trayH = H - L.trayY - 14;
+  L.by = Math.round(hud);
+  L.sat = sat;
+  L.scoreY = sat + (hud - sat) * 0.42;
+  L.trayY = L.by + L.bs + 10;
+  L.trayH = H - L.trayY - sab - 10;
   L.slotW = Math.min(W, 620) / 3;
   L.trayX0 = (W - L.slotW * 3) / 2;
-  L.trayScale = Math.min(0.62, (L.slotW * 0.86) / (5 * L.cell), (L.trayH * 0.8) / (5 * L.cell) * 1.25);
+  L.trayScale = Math.min(0.7, (L.slotW * 0.9) / (5 * L.cell), (L.trayH * 0.85) / (4 * L.cell));
   spriteCache = new Map();
   if (game) layoutTray();
 }
@@ -242,6 +249,33 @@ function drawBlock(color, x, y, size, alpha = 1, scale = 1, rot = 0) {
   ctx.globalAlpha = 1;
 }
 
+function gemSprite(size) {
+  const key = 'gem|' + Math.round(size * DPR);
+  let c = spriteCache.get(key);
+  if (c) return c;
+  const px = Math.max(4, Math.round(size * DPR));
+  c = document.createElement('canvas'); c.width = c.height = px;
+  const g = c.getContext('2d');
+  const cx = px / 2, top = px * 0.2, mid = px * 0.4, bot = px * 0.84, w = px * 0.36, w2 = px * 0.2;
+  g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = px * 0.06; g.shadowOffsetY = px * 0.03;
+  g.beginPath(); g.moveTo(cx - w2, top); g.lineTo(cx + w2, top); g.lineTo(cx + w, mid); g.lineTo(cx, bot); g.lineTo(cx - w, mid); g.closePath();
+  const gr = g.createLinearGradient(0, top, 0, bot); gr.addColorStop(0, '#e9fbff'); gr.addColorStop(0.5, '#6fe3ff'); gr.addColorStop(1, '#1a8bd6');
+  g.fillStyle = gr; g.fill();
+  g.shadowColor = 'transparent';
+  g.lineWidth = Math.max(1, px * 0.035); g.strokeStyle = '#ffffff'; g.stroke();
+  g.beginPath(); g.moveTo(cx - w, mid); g.lineTo(cx + w, mid); g.moveTo(cx - w2 * 0.5, top); g.lineTo(cx - w * 0.35, mid); g.lineTo(cx, bot); g.moveTo(cx + w2 * 0.5, top); g.lineTo(cx + w * 0.35, mid); g.lineTo(cx, bot);
+  g.lineWidth = Math.max(1, px * 0.02); g.strokeStyle = 'rgba(255,255,255,.7)'; g.stroke();
+  spriteCache.set(key, c);
+  return c;
+}
+function drawGem(x, y, size, alpha = 1, scale = 1) {
+  const s = gemSprite(size);
+  ctx.globalAlpha = alpha;
+  const d = size * scale;
+  ctx.drawImage(s, x + (size - d) / 2, y + (size - d) / 2, d, d);
+  ctx.globalAlpha = 1;
+}
+
 // ---------------------------------------------------------------- game state
 let game = null;
 const fx = { particles: [], texts: [], dying: [], pops: new Map(), shake: 0, flash: 0, flashColor: '#fff', rings: [], beams: [] };
@@ -250,19 +284,85 @@ let state = 'menu';   // menu | play | over | pause
 let displayScore = 0;
 let time = 0;
 
-function newGame(daily = false) {
+function newGame(daily = false, level = 0) {
   rand = daily ? mulberry32(hashStr('prisma-' + todayKey())) : Math.random;
   game = {
     grid: new Array(N * N).fill(-1),
+    gems: new Array(N * N).fill(0),
     tray: [null, null, null],
-    score: 0, combo: 0, sinceClear: 0, moves: 0, lines: 0, prismas: 0, maxCombo: 0,
-    revived: false, daily, over: false, bestAtStart: daily ? stats.dailyBest : stats.best,
+    score: 0, combo: 0, sinceClear: 0, moves: 0, lines: 0, prismas: 0, maxCombo: 0, gemsGot: 0,
+    revived: false, daily, level, over: false, won: false,
+    bestAtStart: level ? (stats.levelBest[level] || 0) : daily ? stats.dailyBest : stats.best,
   };
+  if (level) { setupLevel(level); setTimeout(() => addText(goalText(game.goal), W / 2, L.by + L.bs / 2, { size: 34, color: '#fff', stroke: '#3a1a8a', life: 1.8, rise: 0, kind: 'word' }), 250); }
   displayScore = 0;
   fx.particles.length = fx.texts.length = fx.dying.length = fx.rings.length = fx.beams.length = 0;
-  fx.pops.clear();
+  fx.pops.clear(); fx.flyGems = [];
   refillTray(true);
   saveGame();
+}
+const saveKey = g => g.level ? 'level_save' : g.daily ? 'daily_save' : 'save';
+
+// ---------------------------------------------------------------- levels
+// Goal types: gems = collect gems (cleared with their line), score = reach score, prisma = make N prisma lines
+function levelGoal(n) {
+  if (n === 1) return { type: 'gems', target: 6 };
+  if (n === 2) return { type: 'score', target: 600 };
+  if (n === 3) return { type: 'prisma', target: 1 };
+  const cyc = ['gems', 'score', 'gems', 'prisma', 'gems', 'score'][n % 6];
+  if (cyc === 'gems') return { type: 'gems', target: 8 + Math.floor(n * 0.45) };
+  if (cyc === 'score') return { type: 'score', target: 700 + n * 110 };
+  return { type: 'prisma', target: 1 + Math.floor(n / 8) };
+}
+const PATTERNS = [
+  ['........', '........', '........', 'a.......', 'aa......', 'bbb.....', 'bbbb....', 'ccccc...'],
+  ['........', 'a......b', 'a......b', 'aa....bb', 'aa....bb', 'aaa..bbb', 'aaa..bbb', 'cccc.ccc'],
+  ['........', '...aa...', '..abba..', '.abccba.', '.abccba.', '..abba..', '...aa...', '........'],
+  ['aaaaaaa.', 'a......b', 'a......b', 'a......b', 'a......b', 'a......b', 'a......b', '.bbbbbbb'],
+  ['........', '........', '........', '........', 'aaaa.aaa', 'bbb.bbbb', 'cc.ccccc', 'd.dddddd'],
+  ['........', '...aa...', '...aa...', '.bb..bb.', '.bb..bb.', '...aa...', '...aa...', '........'],
+  ['ab....ba', 'ba....ab', '........', '........', '........', '........', 'ab....ba', 'ba....ab'],
+  ['abcd....', 'abcd....', 'abc.....', 'ab.d....', 'a.cd....', '.bcd....', 'abcd....', 'abcd....'],
+  ['........', '.a....a.', '.a....a.', '........', 'b......b', '.b....b.', '..bbbb..', '........'],
+  ['........', '........', 'a......a', 'aa....aa', '........', '........', 'bb....bb', 'b......b'],
+  ['aaa..bbb', 'a......b', 'a......b', '........', '........', 'c......d', 'c......d', 'ccc..ddd'],
+  ['........', '.aaaaaa.', '.a....a.', '.a.bb.a.', '.a.bb.a.', '.a....a.', '.aaaaaa.', '........'],
+];
+const PRISMA_PATTERNS = [4, 7, 0, 3];
+function setupLevel(n) {
+  const r = mulberry32(hashStr('prisma-level-' + n));
+  game.goal = Object.assign({ have: 0 }, levelGoal(n));
+  const g = game.grid;
+  let pi;
+  if (n === 1) pi = 2; else if (n === 2) pi = 0; else if (n === 3) pi = 4;
+  else if (game.goal.type === 'prisma') pi = PRISMA_PATTERNS[Math.floor(r() * PRISMA_PATTERNS.length)];
+  else pi = Math.floor(r() * PATTERNS.length);
+  let pat = PATTERNS[pi].map(row => [...row]);
+  if (r() < 0.5) pat = pat.map(row => row.slice().reverse());
+  if (r() < 0.5) pat = pat.slice().reverse();
+  if (r() < 0.5) pat = pat[0].map((_, x) => pat.map(row => row[x]));
+  const perm = [0, 1, 2, 3, 4, 5].sort(() => r() - 0.5);
+  const stoneChance = n < 5 ? 0 : Math.min(0.35, (n - 4) * 0.025);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const ch = pat[y][x];
+    if (ch === '.') continue;
+    g[idx(x, y)] = ch === '#' || r() < stoneChance ? COLORS.length : perm['abcd'.indexOf(ch)];
+  }
+  // extra loose stones on higher levels
+  const extra = n < 7 ? 0 : Math.min(6, Math.floor((n - 5) / 3));
+  for (let i = 0, guard = 0; i < extra && guard < 200; guard++) {
+    const k = Math.floor(r() * N * N);
+    if (g[k] === -1) { g[k] = COLORS.length; i++; }
+  }
+  // never start with a full line
+  for (let y = 0; y < N; y++) if ([...Array(N).keys()].every(x => g[idx(x, y)] !== -1)) g[idx(Math.floor(r() * N), y)] = -1;
+  for (let x = 0; x < N; x++) if ([...Array(N).keys()].every(y => g[idx(x, y)] !== -1)) g[idx(x, Math.floor(r() * N))] = -1;
+  if (game.goal.type === 'gems') {
+    const filled = [];
+    for (let k = 0; k < N * N; k++) if (g[k] !== -1 && g[k] < COLORS.length) filled.push(k);
+    const want = Math.min(filled.length, Math.ceil(game.goal.target * 0.6));
+    for (let i = 0; i < want; i++) { const j = Math.floor(r() * filled.length); game.gems[filled.splice(j, 1)[0]] = 1; }
+  }
 }
 
 const idx = (x, y) => y * N + x;
@@ -300,6 +400,7 @@ function analyzeLines(g) {
 
 // ---------------------------------------------------------------- piece generation ("fair random")
 function difficulty() {
+  if (game && game.level) return Math.min(1, game.level / 50);
   const s = game ? game.score : 0;
   return Math.min(1, s / 6000);
 }
@@ -383,15 +484,22 @@ function refillTray(initial = false) {
     pieces = [];
     for (let i = 0; i < 3; i++) { let s; let tries = 0; do { s = pickShape(true); } while (!fitsAnywhere(grid, s) && ++tries < 40); pieces.push(s); }
   }
-  game.tray = pieces.map((sh, i) => ({ shape: sh, color: pickColor(grid), appear: time + i * 0.07 }));
+  game.tray = pieces.map((sh, i) => ({ shape: sh, color: pickColor(grid), appear: time + i * 0.07, gem: gemFor(sh) }));
   layoutTray();
+}
+function gemFor(sh) {
+  if (!game.goal || game.goal.type !== 'gems') return -1;
+  const onBoard = game.gems.reduce((a, b) => a + b, 0);
+  const need = game.goal.target - game.goal.have - onBoard;
+  if (need <= 0 || rand() > 0.5) return -1;
+  return Math.floor(rand() * sh.size);
 }
 function layoutTray() {
   if (!game) return;
   game.tray.forEach((p, i) => {
     if (!p) return;
     p.cx = L.trayX0 + L.slotW * (i + 0.5);
-    p.cy = L.trayY + L.trayH * 0.42;
+    p.cy = L.trayY + Math.min(L.trayH * 0.42, L.cell * 2.4);
   });
 }
 
@@ -399,11 +507,12 @@ function layoutTray() {
 function place(slot, gx, gy) {
   const p = game.tray[slot];
   const sh = p.shape;
-  for (const [cx, cy] of sh.cells) {
+  sh.cells.forEach(([cx, cy], ci) => {
     const k = idx(gx + cx, gy + cy);
     game.grid[k] = p.color;
+    if (p.gem === ci) game.gems[k] = 1;
     fx.pops.set(k, time);
-  }
+  });
   game.tray[slot] = null;
   game.moves++;
   let gained = sh.size;
@@ -426,6 +535,7 @@ function place(slot, gx, gy) {
     let prismaCells = 0;
     if (a.prisma.length) {
       game.prismas += a.prismaLines.length; stats.prismas += a.prismaLines.length;
+      if (game.goal && game.goal.type === 'prisma') game.goal.have += a.prismaLines.length;
       for (let k = 0; k < N * N; k++) if (a.prisma.includes(game.grid[k]) && !toClear.has(k)) { toClear.add(k); prismaCells++; }
     }
     // score: lines^2 style + combo multiplier + prisma bonus
@@ -441,6 +551,7 @@ function place(slot, gx, gy) {
       const dist = Math.hypot(px + L.cell / 2 - centerX, py + L.cell / 2 - centerY) / L.cell;
       const inLine = a.rows.includes(y) || a.cols.includes(x);
       fx.dying.push({ x: px, y: py, color: game.grid[k], t0: time + dist * 0.025 + (inLine ? 0 : 0.18), prisma: !inLine });
+      if (game.gems[k]) collectGem(k, px, py, dist * 0.025);
       game.grid[k] = -1;
     }
     const empty = game.grid.every(v => v === -1);
@@ -456,12 +567,12 @@ function place(slot, gx, gy) {
     if (a.prisma.length) {
       setTimeout(() => Audio.prisma(), 120);
       fx.flash = 1; fx.flashColor = COLORS[a.prisma[0]].base;
-      addText(T.prisma, W / 2, L.by + L.bs * 0.42, { size: 64, rainbow: true, life: 1.6 });
+      addText(T.prisma, W / 2, L.by + L.bs * 0.42, { size: 64, rainbow: true, life: 1.6, kind: 'word' });
       fx.rings.push({ x: centerX, y: centerY, t0: time, color: COLORS[a.prisma[0]].base });
     } else if (nLines >= 2 || game.combo >= 3) {
-      addText(word, W / 2, L.by + L.bs * 0.42, { size: 46 + nLines * 4, color: '#fff', stroke: COLORS[p.color].dark, life: 1.2 });
+      addText(word, W / 2, L.by + L.bs * 0.42, { size: 46 + nLines * 4, color: '#fff', stroke: COLORS[p.color].dark, life: 1.2, kind: 'word' });
     }
-    if (game.combo >= 2) addText(T.combo + ' ' + game.combo, W / 2, L.by + L.bs * 0.42 + (a.prisma.length || nLines >= 2 || game.combo >= 3 ? 64 : 0), { size: 34, color: '#ffd60a', stroke: '#7a3b00', life: 1.1, delay: 0.08 });
+    if (game.combo >= 2) addText(T.combo + ' ' + game.combo, W / 2, L.by + L.bs * 0.42 + (a.prisma.length || nLines >= 2 || game.combo >= 3 ? 64 : 0), { size: 34, color: '#ffd60a', stroke: '#7a3b00', life: 1.1, delay: 0.08, kind: 'combo' });
     if (empty) {
       setTimeout(() => Audio.perfect(), 350);
       addText(T.clear, W / 2, L.by + L.bs * 0.6, { size: 48, rainbow: true, life: 1.8, delay: 0.3 });
@@ -474,11 +585,36 @@ function place(slot, gx, gy) {
     }
   }
   game.score += gained;
+  if (!game.recordShown && game.bestAtStart > 0 && game.score > game.bestAtStart) {
+    game.recordShown = true;
+    setTimeout(() => { addText(T.newBest, W / 2, L.scoreY + 46, { size: 30, rainbow: true, life: 2.2, rise: 10 }); confetti(); Audio.record(); vibrate([30, 50, 30, 50, 80]); }, 400);
+  }
+  game.hint = false;
   if (gained > sh.size) addText('+' + gained, centerX, centerY - L.cell * 0.4, { size: 26, color: '#fff', stroke: 'rgba(0,0,0,.5)', life: 0.9, rise: 60 });
 
+  if (game.goal && game.goal.type === 'score') game.goal.have = game.score;
+  if (game.goal && game.goal.have >= game.goal.target) { winLevel(); return; }
   if (game.tray.every(t => !t)) refillTray();
   saveGame();
   checkOver();
+}
+function collectGem(k, px, py, delay) {
+  game.gems[k] = 0; game.gemsGot++;
+  if (game.goal && game.goal.type === 'gems') game.goal.have = Math.min(game.goal.target, game.goal.have + 1);
+  fx.flyGems.push({ x: px + L.cell / 2, y: py + L.cell / 2, t0: time + delay + 0.1 });
+}
+function winLevel() {
+  game.won = true; game.over = true; state = 'won';
+  const n = game.level;
+  stats.level = Math.max(stats.level, n + 1);
+  stats.levelBest[n] = Math.max(stats.levelBest[n] || 0, game.score);
+  saveStats();
+  store.del('level_save');
+  setTimeout(() => {
+    Audio.record(); confetti(); vibrate([30, 40, 30, 40, 100]);
+    addText(T.levelDone, W / 2, L.by + L.bs * 0.45, { size: 52, rainbow: true, life: 2 });
+  }, 450);
+  setTimeout(() => showWin(), 1900);
 }
 function lineColor(a, kind, i) {
   const pl = a.prismaLines.find(p => (kind === 'r' ? p.r === i : p.col === i));
@@ -501,6 +637,7 @@ function checkOver() {
 
 // ---------------------------------------------------------------- effects
 function addText(str, x, y, o = {}) {
+  if (o.kind) for (let i = fx.texts.length - 1; i >= 0; i--) if (fx.texts[i].kind === o.kind) fx.texts.splice(i, 1);
   fx.texts.push(Object.assign({ str, x, y, t0: time + (o.delay || 0), life: 1, size: 40, color: '#fff', stroke: '#000', rise: 40 }, o));
 }
 function burst(x, y, color, n = 7, speed = 260, big = false) {
@@ -526,16 +663,24 @@ function slotAt(x, y) {
   if (i < 0 || i > 2) return -1;
   return game.tray[i] ? i : -1;
 }
-function dragOffsetY() { return L.cell * 2.0; }
+function dragOffsetY() { return drag && drag.mouse ? L.cell * 0.4 : L.cell * 1.9; }
 function updateDragTarget() {
   const p = game.tray[drag.slot];
   const sh = p.shape;
   const s = L.cell;
   const left = drag.x - (sh.w * s) / 2;
   const top = drag.y - dragOffsetY() - (sh.h * s) / 2;
-  const gx = Math.round((left - L.bx - 6) / s), gy = Math.round((top - L.by - 6) / s);
+  const fx0 = (left - L.bx - 6) / s, fy0 = (top - L.by - 6) / s;
   drag.left = left; drag.top = top;
-  if (canPlace(game.grid, sh, gx, gy)) {
+  // forgiving snap: nearest valid position within ~0.8 cells
+  let gx = -99, gy = -99, bestD = 0.8 * 0.8;
+  const rx = Math.round(fx0), ry = Math.round(fy0);
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    const cx = rx + dx, cy = ry + dy;
+    const d = (cx - fx0) * (cx - fx0) + (cy - fy0) * (cy - fy0);
+    if (d < bestD && canPlace(game.grid, sh, cx, cy)) { bestD = d; gx = cx; gy = cy; }
+  }
+  if (gx !== -99) {
     if (drag.gx !== gx || drag.gy !== gy) {
       drag.gx = gx; drag.gy = gy; drag.valid = true;
       drag.preview = evaluatePlacement(game.grid, sh, gx, gy, p.color);
@@ -549,7 +694,7 @@ cvs.addEventListener('pointerdown', e => {
   if (i < 0) return;
   cvs.setPointerCapture && cvs.setPointerCapture(e.pointerId);
   const p = game.tray[i];
-  drag = { slot: i, id: e.pointerId, x: e.clientX, y: e.clientY, scale: L.trayScale, gx: -99, gy: -99, valid: false, sx: p.cx, sy: p.cy, t0: time };
+  drag = { mouse: e.pointerType === 'mouse', slot: i, id: e.pointerId, x: e.clientX, y: e.clientY, scale: L.trayScale, gx: -99, gy: -99, valid: false, sx: p.cx, sy: p.cy, t0: time };
   Audio.pick(); vibrate(5);
   updateDragTarget();
 });
@@ -624,6 +769,7 @@ function drawBoard() {
       scale = 1 + Math.sin(time * 14 + x + y) * 0.06;
     }
     drawBlock(col, px, py, cell, 1, scale);
+    if (game.gems[k]) drawGem(px, py, cell, 1, scale * (1 + Math.sin(time * 4 + k) * 0.05));
     if (prismaSet && (hl.has(k) || prismaSet.has(v))) {
       ctx.globalAlpha = 0.35 + 0.25 * Math.sin(time * 10 + x * 0.7 + y * 0.7);
       roundRect(px + 2, py + 2, cell - 4, cell - 4, cell * 0.2);
@@ -683,7 +829,10 @@ function drawPiece(p, cx, cy, scale, alpha = 1) {
   const s = L.cell * scale;
   const sh = p.shape;
   const x0 = cx - (sh.w * s) / 2, y0 = cy - (sh.h * s) / 2;
-  for (const [x, y] of sh.cells) drawBlock(COLORS[p.color], x0 + x * s, y0 + y * s, s, alpha);
+  sh.cells.forEach(([x, y], ci) => {
+    drawBlock(COLORS[p.color], x0 + x * s, y0 + y * s, s, alpha);
+    if (p.gem === ci) drawGem(x0 + x * s, y0 + y * s, s, alpha);
+  });
 }
 function drawTray() {
   game.tray.forEach((p, i) => {
@@ -754,13 +903,50 @@ function drawTexts() {
     ctx.restore();
   }
 }
+function drawFlyGems() {
+  if (!fx.flyGems) return;
+  for (let i = fx.flyGems.length - 1; i >= 0; i--) {
+    const f = fx.flyGems[i], t = (time - f.t0) / 0.7;
+    if (t < 0) { drawGem(f.x - L.cell / 2, f.y - L.cell / 2, L.cell, 1, 1.15); continue; }
+    if (t >= 1) { fx.flyGems.splice(i, 1); fx.goalPulse = time; Audio.pop(9); continue; }
+    const e = t * t * (3 - 2 * t);
+    const tx = W / 2 - 40, ty = L.scoreY;
+    const x = f.x + (tx - f.x) * e, y = f.y + (ty - f.y) * e - Math.sin(e * Math.PI) * 120;
+    drawGem(x - L.cell / 2, y - L.cell / 2, L.cell, 1, 1.2 - e * 0.4);
+  }
+}
+function drawLevelHud() {
+  const g = game.goal;
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.font = '900 20px Nunito, system-ui, sans-serif'; ctx.fillStyle = '#ffd60a';
+  ctx.fillText(T.level + ' ' + game.level, 16, L.sat + 34);
+  ctx.font = '800 15px Nunito, system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.75)';
+  ctx.fillText(String(game.score), 16, L.sat + 58);
+  const pulseT = fx.goalPulse ? time - fx.goalPulse : 9;
+  const sc = 1 + (pulseT < 0.25 ? Math.sin(pulseT / 0.25 * Math.PI) * 0.25 : 0);
+  ctx.save(); ctx.translate(W / 2, L.scoreY); ctx.scale(sc, sc);
+  ctx.textAlign = 'center'; ctx.font = '900 40px Nunito, system-ui, sans-serif';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(0,0,0,.25)';
+  const have = g.type === 'score' ? Math.round(displayScore) : g.have;
+  const str = have + '/' + g.target;
+  if (g.type === 'gems') drawGem(-ctx.measureText(str).width / 2 - 50, -22, 44);
+  else if (g.type === 'prisma') { ctx.font = '36px system-ui'; ctx.fillText('🌈', -ctx.measureText(str).width / 2 - 34, 2); ctx.font = '900 40px Nunito, system-ui, sans-serif'; }
+  ctx.strokeText(str, 10, 0); ctx.fillStyle = '#fff'; ctx.fillText(str, 10, 0);
+  ctx.restore();
+  // progress bar
+  const bw = Math.min(220, W * 0.5), bh = 8, bx = W / 2 - bw / 2, by = L.scoreY + 30;
+  roundRect(bx, by, bw, bh, 4); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill();
+  const k = Math.min(1, have / g.target);
+  if (k > 0) { roundRect(bx, by, Math.max(bh, bw * k), bh, 4); ctx.fillStyle = '#33d17a'; ctx.fill(); }
+}
 function drawHud() {
+  if (game.level && game.goal) { drawLevelHud(); drawCombo(); return; }
   const best = Math.max(game.bestAtStart, game.score);
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = '800 20px Nunito, system-ui, sans-serif';
   ctx.fillStyle = '#ffd60a';
-  ctx.fillText('👑 ' + best, 16, L.scoreY * 0.45 + 6);
-  if (game.daily) { ctx.fillStyle = '#9fb4ff'; ctx.font = '800 14px Nunito, system-ui, sans-serif'; ctx.fillText(T.dailyTitle, 16, L.scoreY * 0.45 + 30); }
+  ctx.fillText('👑 ' + best, 16, L.sat + 34);
+  if (game.daily) { ctx.fillStyle = '#9fb4ff'; ctx.font = '800 14px Nunito, system-ui, sans-serif'; ctx.fillText(T.dailyTitle, 16, L.sat + 58); }
   // score
   displayScore += (game.score - displayScore) * 0.18;
   if (Math.abs(game.score - displayScore) < 0.5) displayScore = game.score;
@@ -774,7 +960,9 @@ function drawHud() {
   ctx.fillStyle = game.score > game.bestAtStart && game.bestAtStart > 0 ? '#ffd60a' : '#fff';
   ctx.fillText(str, 0, 0);
   ctx.restore();
-  // combo meter
+  drawCombo();
+}
+function drawCombo() {
   if (game.combo >= 1) {
     const left = 3 - game.sinceClear;
     ctx.textAlign = 'center';
@@ -805,6 +993,8 @@ function frame(now) {
     drawParticles(dt);
     ctx.restore();
     drawHud();
+    drawFlyGems();
+    drawHint();
     drawTexts();
     if (fx.flash > 0) {
       ctx.globalAlpha = fx.flash * 0.35; ctx.fillStyle = fx.flashColor; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
@@ -816,16 +1006,19 @@ function frame(now) {
 
 // ---------------------------------------------------------------- persistence
 function saveGame() {
-  if (!game || game.over) { store.del(game && game.daily ? 'daily_save' : 'save'); return; }
-  const data = { grid: game.grid, tray: game.tray.map(p => p && { s: p.shape.id, c: p.color }), score: game.score, combo: game.combo, sinceClear: game.sinceClear, moves: game.moves, lines: game.lines, prismas: game.prismas, maxCombo: game.maxCombo, revived: game.revived, day: todayKey() };
-  store.set(game.daily ? 'daily_save' : 'save', data);
+  if (!game) return;
+  if (game.over) { store.del(saveKey(game)); return; }
+  const data = { level: game.level, gems: game.gems, goal: game.goal, gemsGot: game.gemsGot, tray: game.tray.map(p => p && { s: p.shape.id, c: p.color, g: p.gem }), grid: game.grid, score: game.score, combo: game.combo, sinceClear: game.sinceClear, moves: game.moves, lines: game.lines, prismas: game.prismas, maxCombo: game.maxCombo, revived: game.revived, day: todayKey() };
+  store.set(saveKey(game), data);
 }
-function loadGame(daily) {
-  const d = store.get(daily ? 'daily_save' : 'save', null);
+function loadGame(daily, level = 0) {
+  const d = store.get(level ? 'level_save' : daily ? 'daily_save' : 'save', null);
   if (!d || !d.grid || d.grid.length !== N * N) return false;
+  if (level && d.level !== level) return false;
   if (daily && d.day !== todayKey()) return false;
   rand = daily ? mulberry32(hashStr('prisma-' + todayKey() + '-' + d.moves)) : Math.random;
-  game = { grid: d.grid, tray: d.tray.map(t => t && SHAPES[t.s] ? { shape: SHAPES[t.s], color: t.c, appear: 0 } : null), score: d.score, combo: d.combo, sinceClear: d.sinceClear, moves: d.moves, lines: d.lines, prismas: d.prismas, maxCombo: d.maxCombo, revived: d.revived, daily, over: false, bestAtStart: daily ? stats.dailyBest : stats.best };
+  game = { grid: d.grid, gems: d.gems || new Array(N * N).fill(0), goal: d.goal || null, gemsGot: d.gemsGot || 0, level, tray: d.tray.map(t => t && SHAPES[t.s] ? { shape: SHAPES[t.s], color: t.c, appear: 0, gem: t.g === undefined ? -1 : t.g } : null), score: d.score, combo: d.combo, sinceClear: d.sinceClear, moves: d.moves, lines: d.lines, prismas: d.prismas, maxCombo: d.maxCombo, revived: d.revived, daily, over: false, won: false, bestAtStart: level ? (stats.levelBest[level] || 0) : daily ? stats.dailyBest : stats.best };
+  fx.flyGems = [];
   if (game.tray.every(t => !t)) refillTray();
   displayScore = game.score;
   layoutTray();
@@ -855,34 +1048,60 @@ function updateStreak() {
   stats.lastDay = today; saveStats();
 }
 function refreshStart() {
-  $('start-best').textContent = stats.best;
   $('start-streak').textContent = stats.streak > 0 ? '🔥 ' + stats.streak + ' ' + T.streak : '';
+  $('endless-info').textContent = stats.best > 0 ? '👑 ' + stats.best : '';
+  $('level-label').textContent = T.level.toUpperCase() + ' ' + stats.level;
+  $('level-info').textContent = goalText(levelGoal(stats.level));
   $('daily-info').textContent = stats.dailyDay === todayKey() ? T.dailyDone + ' ' + stats.dailyBest : T.dailyNew;
 }
 function goMenu() { state = 'menu'; refreshStart(); show('screen-start'); }
-function startGame(daily) {
+function drawHint() {
+  if (!game || !game.hint || state !== 'play' || drag) return;
+  const i = game.tray.findIndex(t => t);
+  if (i < 0) return;
+  const p = game.tray[i];
+  const t = (time % 2.2) / 2.2;
+  const k = t < 0.15 ? 0 : t > 0.75 ? 1 : (t - 0.15) / 0.6;
+  const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  const tx = L.bx + L.bs / 2, ty = L.by + L.bs * 0.62;
+  const x = p.cx + (tx - p.cx) * e, y = p.cy + (ty - p.cy) * e;
+  const a = t > 0.85 ? (1 - t) / 0.15 : Math.min(1, t / 0.1);
+  if (k > 0) drawPiece(p, x, y - L.cell * 1.9 * e, L.trayScale + (1 - L.trayScale) * e, 0.5 * a);
+  ctx.globalAlpha = a;
+  ctx.font = (L.cell * 1.2) + 'px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText('👆', x + L.cell * 0.3, y + 4);
+  ctx.globalAlpha = 1;
+}
+function startGame(daily, level = 0) {
   Audio.unlock(); Audio.click();
   updateStreak();
   if (daily && stats.dailyDay !== todayKey()) { stats.dailyDay = todayKey(); stats.dailyBest = 0; saveStats(); }
-  if (!loadGame(daily)) newGame(daily);
+  if (!loadGame(daily, level)) newGame(daily, level);
   state = 'play'; show(null);
-  if (!stats.tutorial) { stats.tutorial = true; saveStats(); show('screen-howto'); state = 'pause'; }
+  if (!stats.tutorial) { stats.tutorial = true; saveStats(); show('screen-howto'); state = 'pause'; game.hint = true; }
 }
 function showGameOver() {
   if (!game) return;
   state = 'over';
   stats.games++;
-  const isDaily = game.daily;
-  const prevBest = isDaily ? stats.dailyBest : stats.best;
+  const isDaily = game.daily, lvl = game.level;
+  const prevBest = lvl ? Infinity : isDaily ? stats.dailyBest : stats.best;
   const newBest = game.score > prevBest;
-  if (isDaily) stats.dailyBest = Math.max(stats.dailyBest, game.score); else stats.best = Math.max(stats.best, game.score);
+  if (lvl) {} else if (isDaily) stats.dailyBest = Math.max(stats.dailyBest, game.score); else stats.best = Math.max(stats.best, game.score);
   saveStats();
-  store.del(isDaily ? 'daily_save' : 'save');
-  $('over-title').textContent = newBest && game.score > 0 ? T.newBest : T.gameover;
+  store.del(saveKey(game));
+  $('over-title').textContent = lvl ? T.levelFail : newBest && game.score > 0 ? T.newBest : T.gameover;
   $('over-title').classList.toggle('newbest', newBest && game.score > 0);
   $('over-score').textContent = game.score;
+  $('over-best').parentNode.style.display = lvl ? 'none' : '';
   $('over-best').textContent = isDaily ? stats.dailyBest : stats.best;
   $('over-stats').innerHTML = `<div><b>${game.lines}</b>${T.lines}</div><div><b>${game.prismas}</b>${T.prismas}</div><div><b>x${game.maxCombo}</b>${T.maxCombo}</div>`;
+  const miss = prevBest - game.score;
+  if (lvl) {
+    const g = game.goal, left = g.target - g.have;
+    $('over-score').textContent = (g.type === 'score' ? game.score : g.have) + '/' + g.target;
+    $('over-miss').textContent = left > 0 && left <= Math.max(2, g.target * 0.3) ? T.almost.replace('%', left + ' ' + goalUnit(g, left)) : '';
+  } else $('over-miss').textContent = !newBest && miss > 0 && miss < prevBest * 0.35 ? T.missBy.replace('%', miss) : '';
   const rv = $('btn-revive');
   rv.style.display = game.revived ? 'none' : '';
   rv.classList.add('pulse');
@@ -897,7 +1116,7 @@ function revive() {
   game.tray = [0, 1, 2].map(i => {
     const fit = small.filter(s => fitsAnywhere(game.grid, s));
     const sh = fit.length ? fit[Math.floor(Math.random() * fit.length)] : SHAPES[0];
-    return { shape: sh, color: pickColor(game.grid), appear: time + i * 0.1 };
+    return { shape: sh, color: pickColor(game.grid), appear: time + i * 0.1, gem: -1 };
   });
   // and blast the most crowded row so the player can breathe
   let bestRow = -1, bestCnt = -1;
@@ -922,10 +1141,22 @@ $('btn-play').onclick = () => startGame(false);
 $('btn-daily').onclick = () => startGame(true);
 $('btn-pause').onclick = () => { if (state === 'play') { Audio.click(); state = 'pause'; refreshToggles(); show('screen-pause'); } };
 $('btn-resume').onclick = () => { Audio.click(); state = 'play'; show(null); };
-$('btn-restart').onclick = () => { Audio.click(); const d = game && game.daily; store.del(d ? 'daily_save' : 'save'); newGame(d); state = 'play'; show(null); };
+$('btn-restart').onclick = () => { Audio.click(); store.del(saveKey(game)); newGame(game.daily, game.level); state = 'play'; show(null); };
 $('btn-home').onclick = () => { Audio.click(); goMenu(); };
 $('btn-home2').onclick = () => { Audio.click(); goMenu(); };
-$('btn-again').onclick = () => { const d = game && game.daily; newGame(d); state = 'play'; show(null); Audio.click(); };
+$('btn-again').onclick = () => { newGame(game.daily, game.level); state = 'play'; show(null); Audio.click(); };
+$('btn-level').onclick = () => startGame(false, stats.level);
+$('btn-next').onclick = () => startGame(false, stats.level);
+$('btn-home3').onclick = () => { Audio.click(); goMenu(); };
+function goalUnit(g, n) { return g.type === 'gems' ? '💎' : g.type === 'prisma' ? (n === 1 ? 'Prisma' : T.prismas) : T.pointsWord; }
+function goalText(g) { return (g.type === 'gems' ? T.goalGems : g.type === 'prisma' ? T.goalPrisma : T.goalScore).replace('%', g.target); }
+function showWin() {
+  state = 'over';
+  $('win-title').textContent = T.level + ' ' + game.level;
+  $('win-score').textContent = game.score;
+  $('win-next').textContent = T.level + ' ' + stats.level + ': ' + goalText(levelGoal(stats.level));
+  show('screen-win');
+}
 $('btn-revive').onclick = () => revive();
 $('btn-howto').onclick = () => { Audio.click(); show('screen-howto'); };
 $('btn-howto-ok').onclick = () => { Audio.click(); if (game && state === 'pause') { state = 'play'; show(null); } else goMenu(); };
