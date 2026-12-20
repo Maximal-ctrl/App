@@ -137,3 +137,5 @@ canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
 
 .ach-h { margin: 14px 0 8px; font-size: 18px; }
 .mission.ach .mt { font-size: 14px; }
+
+#screen-start { background: radial-gradient(ellipse at 50% 30%, rgba(60,40,140,.5), rgba(16,10,44,.7)); }

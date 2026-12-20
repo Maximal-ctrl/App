@@ -1231,14 +1231,24 @@ function drawCombo() {
   }
 }
 
+const menuBlocks = Array.from({ length: 16 }, (_, i) => ({ x: Math.random(), y: Math.random(), s: 18 + Math.random() * 34, v: 12 + Math.random() * 26, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.6, c: i % 6 }));
+function drawMenuBlocks(dt) {
+  for (const b of menuBlocks) {
+    b.y -= b.v * dt / H; b.r += b.vr * dt;
+    if (b.y < -0.1) { b.y = 1.1; b.x = Math.random(); }
+    ctx.save(); ctx.globalAlpha = 0.28; ctx.translate(b.x * W, b.y * H); ctx.rotate(b.r);
+    ctx.drawImage(blockSprite(COLORS[b.c], 40), -b.s / 2, -b.s / 2, b.s, b.s); ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
 // ---------------------------------------------------------------- main loop
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   drawBackground();
-  if (!game || state === 'menu') { drawParticles(dt); }
-  if (game) {
+  if (!game || state === 'menu') { drawMenuBlocks(dt); drawParticles(dt); }
+  if (game && state !== 'menu') {
     ctx.save();
     if (fx.shake > 0.2) { ctx.translate((Math.random() - 0.5) * fx.shake, (Math.random() - 0.5) * fx.shake); fx.shake *= Math.pow(0.0015, dt); } else fx.shake = 0;
     drawBoard();
