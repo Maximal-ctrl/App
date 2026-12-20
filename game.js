@@ -447,7 +447,7 @@ function levelGoal(n) {
   const cyc = ['gems', 'score', 'gems', 'prisma', 'gems', 'score'][n % 6];
   if (cyc === 'gems') return { type: 'gems', target: 8 + Math.floor(n * 0.45) };
   if (cyc === 'score') return { type: 'score', target: 700 + n * 110 };
-  return { type: 'prisma', target: 1 + Math.floor(n / 8) };
+  return { type: 'prisma', target: Math.min(4, 1 + Math.floor(n / 12)) };
 }
 const PATTERNS = [
   ['........', '........', '........', 'a.......', 'aa......', 'bbb.....', 'bbbb....', 'ccccc...'],
@@ -743,6 +743,18 @@ function place(slot, gx, gy) {
     setTimeout(() => { addText(T.newBest, W / 2, L.scoreY + 46, { size: 30, rainbow: true, life: 2.2, rise: 10 }); confetti(); Audio.record(); vibrate([30, 50, 30, 50, 80]); }, 400);
   }
   game.hint = false;
+  if (!game.level) {
+    const MS = [500, 1000, 2500, 5000, 10000, 20000, 35000, 50000, 75000, 100000];
+    const reached = MS.filter(m => game.score >= m).length;
+    if (reached > (game.milestone || 0)) {
+      game.milestone = reached;
+      const m = MS[reached - 1];
+      setTimeout(() => {
+        addText('⭐ ' + m.toLocaleString(LANG) + ' ⭐', W / 2, L.trayY + 20, { size: 30, color: '#ffd60a', stroke: '#5a3000', life: 1.6, kind: 'ms', rise: 30 });
+        Audio.pop(10); Audio.pop(12);
+      }, 300);
+    }
+  }
   if (gained > sh.size) addText('+' + gained, centerX, centerY - L.cell * 0.4, { size: 26, color: '#fff', stroke: 'rgba(0,0,0,.5)', life: 0.9, rise: 60 });
 
   if (game.goal && game.goal.type === 'score') game.goal.have = game.score;
