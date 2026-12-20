@@ -63,7 +63,7 @@ const T = {
     dailyDone: 'Heute gespielt · Bestwert', dailyNew: 'Neues Puzzle heute!',
     words: ['', 'Gut!', 'Super!', 'Wahnsinn!', 'Unglaublich!', 'GÖTTLICH!'],
     prisma: 'PRISMA!', perfect: 'PERFEKT!', combo: 'Combo', dailyTitle: 'Tages-Challenge',
-    missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
+    share: 'Teilen', shareText: 'Ich habe % Punkte in PRISMA geschafft! Schaffst du mehr? 🌈', shareLevel: 'Ich hänge in PRISMA bei Level % fest. Schaffst du es? 🌈', copied: 'Link kopiert!', missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
     mDone: 'Aufgabe erledigt!', allDone: 'Alle Aufgaben! +100 🪙', equip: 'Benutzen', equipped: 'Aktiv', notEnough: 'Nicht genug Münzen',
     m: { lines: 'Räume % Reihen ab', prisma: 'Schaffe % PRISMA', combo: 'Erreiche Combo x%', score: '% Punkte in einer Runde', games: 'Spiele % Runden', gems: 'Sammle % 💎', levels: 'Schaffe % Level', big: '% mal 2+ Reihen auf einmal' },
     level: 'Level', levelDone: 'GESCHAFFT!', levelFail: 'Level gescheitert', almost: 'Es fehlten nur noch %!', pointsWord: 'Punkte',
@@ -84,7 +84,7 @@ const T = {
     dailyDone: 'Played today · best', dailyNew: 'New puzzle today!',
     words: ['', 'Good!', 'Great!', 'Amazing!', 'Incredible!', 'GODLIKE!'],
     prisma: 'PRISMA!', perfect: 'PERFECT!', combo: 'Combo', dailyTitle: 'Daily challenge',
-    missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
+    share: 'Share', shareText: 'I scored % points in PRISMA! Can you beat me? 🌈', shareLevel: 'I\'m stuck on level % in PRISMA. Can you beat it? 🌈', copied: 'Link copied!', missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
     mDone: 'Mission complete!', allDone: 'All missions! +100 🪙', equip: 'Use', equipped: 'Active', notEnough: 'Not enough coins',
     m: { lines: 'Clear % lines', prisma: 'Make % PRISMA', combo: 'Reach combo x%', score: 'Score % in one game', games: 'Play % games', gems: 'Collect % 💎', levels: 'Beat % levels', big: 'Clear 2+ lines at once % times' },
     level: 'Level', levelDone: 'COMPLETE!', levelFail: 'Level failed', almost: 'Only % to go!', pointsWord: 'points',
@@ -409,7 +409,7 @@ const PATTERNS = [
   ['........', '.a....a.', '.a....a.', '........', 'b......b', '.b....b.', '..bbbb..', '........'],
   ['........', '........', 'a......a', 'aa....aa', '........', '........', 'bb....bb', 'b......b'],
   ['aaa..bbb', 'a......b', 'a......b', '........', '........', 'c......d', 'c......d', 'ccc..ddd'],
-  ['........', '.aaaaaa.', '.a....a.', '.a.bb.a.', '.a.bb.a.', '.a....a.', '.aaaaaa.', '........'],
+  ['........', '........', 'a......a', 'a......a', 'a..bb..a', 'aa....aa', '.aaaaaa.', '........'],
 ];
 const PRISMA_PATTERNS = [4, 7, 0, 3];
 function setupLevel(n) {
@@ -425,14 +425,14 @@ function setupLevel(n) {
   if (r() < 0.5) pat = pat.slice().reverse();
   if (r() < 0.5) pat = pat[0].map((_, x) => pat.map(row => row[x]));
   const perm = [0, 1, 2, 3, 4, 5].sort(() => r() - 0.5);
-  const stoneChance = n < 5 ? 0 : Math.min(0.35, (n - 4) * 0.025);
+  const stoneChance = n < 5 ? 0 : Math.min(0.2, (n - 4) * 0.015);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const ch = pat[y][x];
     if (ch === '.') continue;
     g[idx(x, y)] = ch === '#' || r() < stoneChance ? COLORS.length : perm['abcd'.indexOf(ch)];
   }
   // extra loose stones on higher levels
-  const extra = n < 7 ? 0 : Math.min(6, Math.floor((n - 5) / 3));
+  const extra = n < 8 ? 0 : Math.min(4, Math.floor((n - 6) / 5));
   for (let i = 0, guard = 0; i < extra && guard < 200; guard++) {
     const k = Math.floor(r() * N * N);
     if (g[k] === -1) { g[k] = COLORS.length; i++; }
@@ -1267,6 +1267,15 @@ function showWin() {
   show('screen-win');
 }
 $('btn-revive').onclick = () => revive();
+$('btn-share').onclick = async () => {
+  Audio.click();
+  const text = game.level ? T.shareLevel.replace('%', game.level) : T.shareText.replace('%', game.score);
+  const url = location.href.split('#')[0];
+  try {
+    if (navigator.share) await navigator.share({ title: 'PRISMA', text, url });
+    else { await navigator.clipboard.writeText(text + ' ' + url); toast(T.copied); }
+  } catch (e) {}
+};
 $('btn-howto').onclick = () => { Audio.click(); show('screen-howto'); };
 $('btn-howto-ok').onclick = () => { Audio.click(); if (game && state === 'pause') { state = 'play'; show(null); } else goMenu(); };
 function renderMissions() {

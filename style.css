@@ -125,3 +125,5 @@ canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
 .over-coins { font-weight: 900; color: #ffd60a; font-size: 18px; }
 .over-coins:empty { display: none; }
 #screen-missions .panel, #screen-shop .panel { max-height: 90vh; overflow-y: auto; }
+
+.small-row.center { width: 100%; }
