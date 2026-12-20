@@ -66,7 +66,7 @@ const T = {
     dailyDone: 'Heute gespielt · Bestwert', dailyNew: 'Neues Puzzle heute!',
     words: ['', 'Gut!', 'Super!', 'Wahnsinn!', 'Unglaublich!', 'GÖTTLICH!'],
     prisma: 'PRISMA!', perfect: 'PERFEKT!', combo: 'Combo', dailyTitle: 'Tages-Challenge',
-    share: 'Teilen', shareText: 'Ich habe % Punkte in PRISMA geschafft! Schaffst du mehr? 🌈', shareLevel: 'Ich hänge in PRISMA bei Level % fest. Schaffst du es? 🌈', copied: 'Link kopiert!', noSpace: 'Kein Platz!', achievements: 'Erfolge', dayBonus: 'Tag % in Folge!', chest: 'Kapitel-Truhe', chapter: 'Kapitel', missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
+    share: 'Teilen', shareText: 'Ich habe % Punkte in PRISMA geschafft! Schaffst du mehr? 🌈', shareLevel: 'Ich hänge in PRISMA bei Level % fest. Schaffst du es? 🌈', copied: 'Link kopiert!', noSpace: 'Kein Platz!', tips: { wild: 'Der ★-Block ist ein Joker – er zählt als jede Farbe!', prisma: 'Tipp: Fülle eine Reihe nur mit EINER Farbe!', gems: 'Diamanten sammelst du, wenn ihre Reihe explodiert.', stone: 'Graue Steine verschwinden nur, wenn ihre Reihe voll ist.' }, achievements: 'Erfolge', dayBonus: 'Tag % in Folge!', chest: 'Kapitel-Truhe', chapter: 'Kapitel', missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
     mDone: 'Aufgabe erledigt!', allDone: 'Alle Aufgaben! +100 🪙', equip: 'Benutzen', equipped: 'Aktiv', notEnough: 'Nicht genug Münzen',
     m: { lines: 'Räume % Reihen ab', prisma: 'Schaffe % PRISMA', combo: 'Erreiche Combo x%', score: '% Punkte in einer Runde', games: 'Spiele % Runden', gems: 'Sammle % 💎', levels: 'Schaffe % Level', big: '% mal 2+ Reihen auf einmal' },
     level: 'Level', levelDone: 'GESCHAFFT!', levelFail: 'Level gescheitert', almost: 'Es fehlten nur noch %!', pointsWord: 'Punkte',
@@ -87,7 +87,7 @@ const T = {
     dailyDone: 'Played today · best', dailyNew: 'New puzzle today!',
     words: ['', 'Good!', 'Great!', 'Amazing!', 'Incredible!', 'GODLIKE!'],
     prisma: 'PRISMA!', perfect: 'PERFECT!', combo: 'Combo', dailyTitle: 'Daily challenge',
-    share: 'Share', shareText: 'I scored % points in PRISMA! Can you beat me? 🌈', shareLevel: 'I\'m stuck on level % in PRISMA. Can you beat it? 🌈', copied: 'Link copied!', noSpace: 'No space!', achievements: 'Achievements', dayBonus: 'Day % streak!', chest: 'Chapter chest', chapter: 'Chapter', missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
+    share: 'Share', shareText: 'I scored % points in PRISMA! Can you beat me? 🌈', shareLevel: 'I\'m stuck on level % in PRISMA. Can you beat it? 🌈', copied: 'Link copied!', noSpace: 'No space!', tips: { wild: 'The ★ block is a joker – it counts as any colour!', prisma: 'Tip: fill a line with ONE colour only!', gems: 'Gems are collected when their line explodes.', stone: 'Grey stones only vanish when their line is full.' }, achievements: 'Achievements', dayBonus: 'Day % streak!', chest: 'Chapter chest', chapter: 'Chapter', missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
     mDone: 'Mission complete!', allDone: 'All missions! +100 🪙', equip: 'Use', equipped: 'Active', notEnough: 'Not enough coins',
     m: { lines: 'Clear % lines', prisma: 'Make % PRISMA', combo: 'Reach combo x%', score: 'Score % in one game', games: 'Play % games', gems: 'Collect % 💎', levels: 'Beat % levels', big: 'Clear 2+ lines at once % times' },
     level: 'Level', levelDone: 'COMPLETE!', levelFail: 'Level failed', almost: 'Only % to go!', pointsWord: 'points',
@@ -170,6 +170,12 @@ function checkAch() {
     }
   }
   saveStats();
+}
+function tip(id) {
+  stats.tips = stats.tips || {};
+  if (stats.tips[id]) return;
+  stats.tips[id] = 1; saveStats();
+  setTimeout(() => toast('💡 ' + T.tips[id]), 900);
 }
 function missionText(m) { return T.m[m.id].replace('%', m.n); }
 
@@ -478,7 +484,11 @@ function newGame(daily = false, level = 0) {
     revived: false, daily, level, over: false, won: false,
     bestAtStart: level ? (stats.levelBest[level] || 0) : daily ? stats.dailyBest : stats.best,
   };
-  if (level) { setupLevel(level); setTimeout(() => addText(goalText(game.goal), L.cx, L.by + L.bs / 2, { size: 34, color: '#fff', stroke: '#3a1a8a', life: 1.8, rise: 0, kind: 'word' }), 250); }
+  if (level) {
+    setupLevel(level);
+    if (game.goal.type === 'prisma') tip('prisma');
+    if (game.goal.type === 'gems') tip('gems');
+    if (game.grid.includes(COLORS.length)) tip('stone'); setTimeout(() => addText(goalText(game.goal), L.cx, L.by + L.bs / 2, { size: 34, color: '#fff', stroke: '#3a1a8a', life: 1.8, rise: 0, kind: 'word' }), 250); }
   displayScore = 0;
   fx.particles.length = fx.texts.length = fx.dying.length = fx.rings.length = fx.beams.length = 0;
   fx.pops.clear(); fx.flyGems = [];
@@ -684,6 +694,7 @@ function refillTray(initial = false) {
     for (let i = 0; i < 3; i++) { let s; let tries = 0; do { s = pickShape(true); } while (!fitsAnywhere(grid, s) && ++tries < 40); pieces.push(s); }
   }
   game.tray = pieces.map((sh, i) => ({ shape: sh, color: pickColor(grid), appear: time + i * 0.07, gem: gemFor(sh) }));
+  if (game.tray.some(p => p.color === WILD)) tip('wild');
   layoutTray();
 }
 function gemFor(sh) {
