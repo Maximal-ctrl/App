@@ -66,7 +66,7 @@ const T = {
     dailyDone: 'Heute gespielt · Bestwert', dailyNew: 'Neues Puzzle heute!',
     words: ['', 'Gut!', 'Super!', 'Wahnsinn!', 'Unglaublich!', 'GÖTTLICH!'],
     prisma: 'PRISMA!', perfect: 'PERFEKT!', combo: 'Combo', dailyTitle: 'Tages-Challenge',
-    share: 'Teilen', shareText: 'Ich habe % Punkte in PRISMA geschafft! Schaffst du mehr? 🌈', shareLevel: 'Ich hänge in PRISMA bei Level % fest. Schaffst du es? 🌈', copied: 'Link kopiert!', noSpace: 'Kein Platz!', shuffleOver: '🔄 Neu mischen', hammerTip: 'Tippe auf einen Block, um ihn zu zerschlagen', tips: { wild: 'Der ★-Block ist ein Joker – er zählt als jede Farbe!', prisma: 'Tipp: Fülle eine Reihe nur mit EINER Farbe!', gems: 'Diamanten sammelst du, wenn ihre Reihe explodiert.', stone: 'Graue Steine verschwinden nur, wenn ihre Reihe voll ist.' }, achievements: 'Erfolge', dayBonus: 'Tag % in Folge!', chest: 'Kapitel-Truhe', chapter: 'Kapitel', missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
+    share: 'Teilen', shareText: 'Ich habe % Punkte in PRISMA geschafft! Schaffst du mehr? 🌈', shareLevel: 'Ich hänge in PRISMA bei Level % fest. Schaffst du es? 🌈', copied: 'Link kopiert!', noSpace: 'Kein Platz!', themes: 'Hintergründe', shuffleOver: '🔄 Neu mischen', hammerTip: 'Tippe auf einen Block, um ihn zu zerschlagen', tips: { wild: 'Der ★-Block ist ein Joker – er zählt als jede Farbe!', prisma: 'Tipp: Fülle eine Reihe nur mit EINER Farbe!', gems: 'Diamanten sammelst du, wenn ihre Reihe explodiert.', stone: 'Graue Steine verschwinden nur, wenn ihre Reihe voll ist.' }, achievements: 'Erfolge', dayBonus: 'Tag % in Folge!', chest: 'Kapitel-Truhe', chapter: 'Kapitel', missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
     mDone: 'Aufgabe erledigt!', allDone: 'Alle Aufgaben! +100 🪙', equip: 'Benutzen', equipped: 'Aktiv', notEnough: 'Nicht genug Münzen',
     m: { lines: 'Räume % Reihen ab', prisma: 'Schaffe % PRISMA', combo: 'Erreiche Combo x%', score: '% Punkte in einer Runde', games: 'Spiele % Runden', gems: 'Sammle % 💎', levels: 'Schaffe % Level', big: '% mal 2+ Reihen auf einmal' },
     level: 'Level', levelDone: 'GESCHAFFT!', levelFail: 'Level gescheitert', almost: 'Es fehlten nur noch %!', pointsWord: 'Punkte',
@@ -87,7 +87,7 @@ const T = {
     dailyDone: 'Played today · best', dailyNew: 'New puzzle today!',
     words: ['', 'Good!', 'Great!', 'Amazing!', 'Incredible!', 'GODLIKE!'],
     prisma: 'PRISMA!', perfect: 'PERFECT!', combo: 'Combo', dailyTitle: 'Daily challenge',
-    share: 'Share', shareText: 'I scored % points in PRISMA! Can you beat me? 🌈', shareLevel: 'I\'m stuck on level % in PRISMA. Can you beat it? 🌈', copied: 'Link copied!', noSpace: 'No space!', shuffleOver: '🔄 New pieces', hammerTip: 'Tap a block to smash it', tips: { wild: 'The ★ block is a joker – it counts as any colour!', prisma: 'Tip: fill a line with ONE colour only!', gems: 'Gems are collected when their line explodes.', stone: 'Grey stones only vanish when their line is full.' }, achievements: 'Achievements', dayBonus: 'Day % streak!', chest: 'Chapter chest', chapter: 'Chapter', missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
+    share: 'Share', shareText: 'I scored % points in PRISMA! Can you beat me? 🌈', shareLevel: 'I\'m stuck on level % in PRISMA. Can you beat it? 🌈', copied: 'Link copied!', noSpace: 'No space!', themes: 'Backgrounds', shuffleOver: '🔄 New pieces', hammerTip: 'Tap a block to smash it', tips: { wild: 'The ★ block is a joker – it counts as any colour!', prisma: 'Tip: fill a line with ONE colour only!', gems: 'Gems are collected when their line explodes.', stone: 'Grey stones only vanish when their line is full.' }, achievements: 'Achievements', dayBonus: 'Day % streak!', chest: 'Chapter chest', chapter: 'Chapter', missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
     mDone: 'Mission complete!', allDone: 'All missions! +100 🪙', equip: 'Use', equipped: 'Active', notEnough: 'Not enough coins',
     m: { lines: 'Clear % lines', prisma: 'Make % PRISMA', combo: 'Reach combo x%', score: 'Score % in one game', games: 'Play % games', gems: 'Collect % 💎', levels: 'Beat % levels', big: 'Clear 2+ lines at once % times' },
     level: 'Level', levelDone: 'COMPLETE!', levelFail: 'Level failed', almost: 'Only % to go!', pointsWord: 'points',
@@ -105,7 +105,7 @@ const store = {
   del(k) { try { localStorage.removeItem('prisma_' + k); } catch (e) {} },
 };
 const settings = Object.assign({ sound: true, music: true, vibe: true, symbols: false, skin: 'jelly' }, store.get('settings', {}));
-const stats = Object.assign({ boosters: { hammer: 2, shuffle: 2 }, coins: 0, skins: ['jelly'], missions: null, level: 1, levelBest: {}, best: 0, games: 0, lines: 0, prismas: 0, lastDay: '', streak: 0, dailyDay: '', dailyBest: 0, tutorial: false }, store.get('stats', {}));
+const stats = Object.assign({ themes: ['night'], boosters: { hammer: 2, shuffle: 2 }, coins: 0, skins: ['jelly'], missions: null, level: 1, levelBest: {}, best: 0, games: 0, lines: 0, prismas: 0, lastDay: '', streak: 0, dailyDay: '', dailyBest: 0, tutorial: false }, store.get('stats', {}));
 function saveStats() { store.set('stats', stats); }
 
 // ---------------------------------------------------------------- missions & coins
@@ -338,6 +338,14 @@ const SKINS = [
   { id: 'bubble', price: 1200, de: 'Blasen', en: 'Bubbles' },
   { id: 'pixel', price: 1600, de: 'Retro', en: 'Retro' },
 ];
+const THEMES = [
+  { id: 'night', price: 0, de: 'Nacht', en: 'Night', g: ['#2a1d6e', '#1d1552', '#130d38'], board: '#16103f' },
+  { id: 'sunset', price: 250, de: 'Abendrot', en: 'Sunset', g: ['#b8456b', '#5a1f5e', '#24103a'], board: '#2a1030' },
+  { id: 'ocean', price: 500, de: 'Ozean', en: 'Ocean', g: ['#11618f', '#0b3a66', '#061d3a'], board: '#082440' },
+  { id: 'forest', price: 750, de: 'Wald', en: 'Forest', g: ['#2b7a4b', '#164a30', '#0a2618'], board: '#0c2a1a' },
+  { id: 'galaxy', price: 1000, de: 'Galaxie', en: 'Galaxy', g: ['#3b0d5c', '#120a33', '#02010a'], board: '#0d0820' },
+];
+const theme = () => THEMES.find(t => t.id === settings.theme) || THEMES[0];
 function blockSprite(color, size, skin) {
   skin = skin || settings.skin || 'jelly';
   const key = skin + '|' + color.base + '|' + Math.round(size * DPR) + (settings.symbols ? 's' : '');
@@ -1020,7 +1028,8 @@ document.getElementById('b-shuffle').onclick = () => {
 const bgStars = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.4, s: Math.random() * 0.5 + 0.2, p: Math.random() * 6 }));
 function drawBackground() {
   const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#2a1d6e'); g.addColorStop(0.55, '#1d1552'); g.addColorStop(1, '#130d38');
+  const th = theme();
+  g.addColorStop(0, th.g[0]); g.addColorStop(0.55, th.g[1]); g.addColorStop(1, th.g[2]);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   // fever glow: the hotter the combo, the warmer the sky
   fx.heat = (fx.heat || 0) + (((game && state !== 'menu' ? Math.min(game.combo, 8) : 0) / 8) - (fx.heat || 0)) * 0.05;
@@ -1046,7 +1055,7 @@ function drawBoard() {
     ctx.save(); ctx.shadowColor = `hsl(${(time * 120) % 360},100%,60%)`; ctx.shadowBlur = 18 + 22 * k * (0.7 + 0.3 * Math.sin(time * 8));
     roundRect(bx, by, bs, bs, 16); ctx.strokeStyle = `hsla(${(time * 120) % 360},100%,65%,${0.5 + 0.5 * k})`; ctx.lineWidth = 3 + 3 * k; ctx.stroke(); ctx.restore();
   }
-  roundRect(bx, by, bs, bs, 16); ctx.fillStyle = '#16103f'; ctx.fill();
+  roundRect(bx, by, bs, bs, 16); ctx.fillStyle = theme().board; ctx.fill();
   ctx.strokeStyle = 'rgba(140,120,255,.35)'; ctx.lineWidth = 2; ctx.stroke();
   // empty cells
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
@@ -1564,6 +1573,7 @@ function skinPreview(skin) {
 }
 function renderShop() {
   $('shop-coins').textContent = stats.coins;
+  renderThemes();
   const list = $('shop-list'); list.innerHTML = '';
   SKINS.forEach(sk => {
     const owned = stats.skins.includes(sk.id), active = settings.skin === sk.id;
@@ -1578,6 +1588,29 @@ function renderShop() {
         stats.coins -= sk.price; stats.skins.push(sk.id); saveStats(); Audio.record(); confetti(); checkAch();
       } else Audio.click();
       settings.skin = sk.id; store.set('settings', settings); spriteCache = new Map();
+      renderShop(); refreshStart();
+    };
+    list.appendChild(b);
+  });
+}
+function renderThemes() {
+  const list = $('theme-list'); list.innerHTML = '';
+  THEMES.forEach(th => {
+    const owned = stats.themes.includes(th.id), active = (settings.theme || 'night') === th.id;
+    const b = document.createElement('button');
+    b.className = 'skin' + (active ? ' active' : '') + (!owned && stats.coins < th.price ? ' cant' : '');
+    const sw = document.createElement('div'); sw.className = 'theme-sw';
+    sw.style.background = `linear-gradient(180deg, ${th.g[0]}, ${th.g[1]} 55%, ${th.g[2]})`;
+    sw.innerHTML = `<i style="background:${th.board}"></i>`;
+    b.appendChild(sw);
+    const nm = document.createElement('div'); nm.textContent = th[LANG]; b.appendChild(nm);
+    const pr = document.createElement('div'); pr.className = 'pr'; pr.textContent = active ? '✔ ' + T.equipped : owned ? T.equip : '🪙 ' + th.price; b.appendChild(pr);
+    b.onclick = () => {
+      if (!owned) {
+        if (stats.coins < th.price) { toast(T.notEnough); Audio.bad(); return; }
+        stats.coins -= th.price; stats.themes.push(th.id); saveStats(); Audio.record(); checkAch();
+      } else Audio.click();
+      settings.theme = th.id; store.set('settings', settings);
       renderShop(); refreshStart();
     };
     list.appendChild(b);

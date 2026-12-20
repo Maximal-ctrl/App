@@ -36,7 +36,7 @@ Genau dieses Abwägen (schnell abräumen vs. auf das große PRISMA warten) macht
 - 🎯 3 tägliche Aufgaben (+60 je Aufgabe, +100 für alle)
 - 🔨 Hammer (1 Block zerschlagen) und 🔄 Neu mischen (3 neue Teile) – 2× gratis, danach für Münzen; „Neu mischen“ auch als zweite Rettung beim Game Over
 - 🏅 14 Erfolge mit Münz-Belohnung, 💡 einmalige Tipps beim ersten Auftreten neuer Elemente
-- 🎨 6 Block-Skins zum Freischalten (Gelee, Bonbon, Neon, Juwel, Blasen, Retro)
+- 🎨 6 Block-Skins (Gelee, Bonbon, Neon, Juwel, Blasen, Retro) und 🌌 5 Hintergründe (Nacht, Abendrot, Ozean, Wald, Galaxie) zum Freischalten
 - 🔥 Tage-in-Folge-Serie
 
 ## Sonstiges
