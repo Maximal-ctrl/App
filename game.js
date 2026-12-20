@@ -1200,7 +1200,7 @@ function frame(now) {
 function saveGame() {
   if (!game) return;
   if (game.over) { store.del(saveKey(game)); return; }
-  const data = { level: game.level, gems: game.gems, goal: game.goal, gemsGot: game.gemsGot, tray: game.tray.map(p => p && { s: p.shape.id, c: p.color, g: p.gem }), grid: game.grid, score: game.score, combo: game.combo, sinceClear: game.sinceClear, moves: game.moves, lines: game.lines, prismas: game.prismas, maxCombo: game.maxCombo, revived: game.revived, day: todayKey() };
+  const data = { milestone: game.milestone || 0, recordShown: !!game.recordShown, level: game.level, gems: game.gems, goal: game.goal, gemsGot: game.gemsGot, tray: game.tray.map(p => p && { s: p.shape.id, c: p.color, g: p.gem }), grid: game.grid, score: game.score, combo: game.combo, sinceClear: game.sinceClear, moves: game.moves, lines: game.lines, prismas: game.prismas, maxCombo: game.maxCombo, revived: game.revived, day: todayKey() };
   store.set(saveKey(game), data);
 }
 function loadGame(daily, level = 0) {
@@ -1210,7 +1210,7 @@ function loadGame(daily, level = 0) {
   if (daily && d.day !== todayKey()) return false;
   rand = daily ? mulberry32(hashStr('prisma-' + todayKey() + '-' + d.moves)) : Math.random;
   game = { grid: d.grid, gems: d.gems || new Array(N * N).fill(0), goal: d.goal || null, gemsGot: d.gemsGot || 0, level, tray: d.tray.map(t => t && SHAPES[t.s] ? { shape: SHAPES[t.s], color: t.c, appear: 0, gem: t.g === undefined ? -1 : t.g } : null), score: d.score, combo: d.combo, sinceClear: d.sinceClear, moves: d.moves, lines: d.lines, prismas: d.prismas, maxCombo: d.maxCombo, revived: d.revived, daily, over: false, won: false, bestAtStart: level ? (stats.levelBest[level] || 0) : daily ? stats.dailyBest : stats.best };
-  fx.flyGems = [];
+  fx.flyGems = []; game.milestone = d.milestone || 0; game.recordShown = !!d.recordShown;
   if (game.tray.every(t => !t)) refillTray();
   displayScore = game.score;
   layoutTray();
