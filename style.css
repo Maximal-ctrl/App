@@ -99,3 +99,29 @@ canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
 .stars { font-size: 44px; letter-spacing: 4px; animation: pulse 1.2s ease-in-out infinite; }
 .win-sub { font-size: 22px; font-weight: 900; color: #ffd60a; }
 .win-next { font-size: 14px; opacity: .85; }
+
+.coin-pill { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 14px); left: 14px; background: rgba(0,0,0,.3); padding: 8px 14px; border-radius: 20px; font-size: 18px; }
+.coin-line { font-size: 18px; }
+.small-row { display: flex; gap: 10px; width: min(320px, 86vw); }
+.small-btn { position: relative; flex: 1; border: none; border-radius: 16px; padding: 12px 8px; font: inherit; font-weight: 800; font-size: 16px; color: #fff; background: rgba(255,255,255,.13); box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); cursor: pointer; }
+.small-btn:active { transform: scale(.95); }
+.badge { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: #ff4d6d; font-style: normal; font-size: 13px; display: grid; place-items: center; padding: 0 5px; }
+.badge:empty { display: none; }
+.mission-sub { font-size: 13px; opacity: .75; margin-top: -6px; }
+.mission { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,.2); border-radius: 14px; padding: 10px 12px; text-align: left; margin-bottom: 8px; }
+.mission .mt { flex: 1; font-size: 15px; font-weight: 700; }
+.mission .bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.15); margin-top: 6px; overflow: hidden; }
+.mission .bar i { display: block; height: 100%; background: #33d17a; border-radius: 4px; }
+.mission .rw { font-weight: 900; color: #ffd60a; white-space: nowrap; }
+.mission.done { opacity: .6; }
+.mission.done .rw { color: #33d17a; }
+#shop-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.skin { background: rgba(0,0,0,.22); border-radius: 16px; padding: 10px 6px 8px; border: 3px solid transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 800; font: inherit; color: #fff; }
+.skin.active { border-color: #33d17a; }
+.skin canvas { width: 84px; height: 56px; }
+.skin .pr { font-size: 14px; color: #ffd60a; }
+.skin.locked .pr { color: #ffd60a; }
+.skin.cant { opacity: .55; }
+.over-coins { font-weight: 900; color: #ffd60a; font-size: 18px; }
+.over-coins:empty { display: none; }
+#screen-missions .panel, #screen-shop .panel { max-height: 90vh; overflow-y: auto; }

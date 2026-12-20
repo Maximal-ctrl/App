@@ -24,6 +24,7 @@
 
 <!-- Start screen -->
 <div id="screen-start" class="screen visible">
+  <div class="coin-pill" id="coin-pill">🪙 <b id="coins">0</b></div>
   <div class="logo" id="logo"></div>
   <div class="tagline" data-i18n="tagline"></div>
   <div class="mode-list">
@@ -34,7 +35,31 @@
   <div class="start-stats">
     <div id="start-streak"></div>
   </div>
+  <div class="small-row">
+    <button class="small-btn" id="btn-missions">🎯 <span data-i18n="missions"></span><i class="badge" id="mission-badge"></i></button>
+    <button class="small-btn" id="btn-shop">🎨 <span data-i18n="skins"></span></button>
+  </div>
   <button class="link-btn" id="btn-howto" data-i18n="howto"></button>
+</div>
+
+<!-- Missions -->
+<div id="screen-missions" class="screen">
+  <div class="panel">
+    <h2>🎯 <span data-i18n="missions"></span></h2>
+    <div class="mission-sub" data-i18n="missionSub"></div>
+    <div id="mission-list"></div>
+    <button class="big-btn" id="btn-missions-ok"><span data-i18n="ok2"></span></button>
+  </div>
+</div>
+
+<!-- Shop -->
+<div id="screen-shop" class="screen">
+  <div class="panel">
+    <h2>🎨 <span data-i18n="skins"></span></h2>
+    <div class="coin-line">🪙 <b id="shop-coins">0</b></div>
+    <div id="shop-list"></div>
+    <button class="big-btn" id="btn-shop-ok"><span data-i18n="ok2"></span></button>
+  </div>
 </div>
 
 <!-- Pause -->
@@ -59,6 +84,7 @@
     <div class="over-best"><span class="crown">👑</span> <span id="over-best">0</span></div>
     <div class="over-stats" id="over-stats"></div>
     <div class="over-miss" id="over-miss"></div>
+    <div class="over-coins" id="over-coins"></div>
     <button class="big-btn gold" id="btn-revive"><span data-i18n="revive"></span><small data-i18n="reviveSub"></small></button>
     <button class="big-btn" id="btn-again"><span data-i18n="again"></span></button>
     <button class="link-btn" id="btn-home2" data-i18n="home"></button>
@@ -72,6 +98,7 @@
     <h2 id="win-title">Level</h2>
     <div class="win-sub" data-i18n="levelDone"></div>
     <div class="over-score" id="win-score">0</div>
+    <div class="over-coins" id="win-coins"></div>
     <div class="win-next" id="win-next"></div>
     <button class="big-btn" id="btn-next"><span data-i18n="next"></span></button>
     <button class="link-btn" id="btn-home3" data-i18n="home"></button>

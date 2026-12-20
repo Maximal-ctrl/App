@@ -63,6 +63,9 @@ const T = {
     dailyDone: 'Heute gespielt · Bestwert', dailyNew: 'Neues Puzzle heute!',
     words: ['', 'Gut!', 'Super!', 'Wahnsinn!', 'Unglaublich!', 'GÖTTLICH!'],
     prisma: 'PRISMA!', perfect: 'PERFEKT!', combo: 'Combo', dailyTitle: 'Tages-Challenge',
+    missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
+    mDone: 'Aufgabe erledigt!', allDone: 'Alle Aufgaben! +100 🪙', equip: 'Benutzen', equipped: 'Aktiv', notEnough: 'Nicht genug Münzen',
+    m: { lines: 'Räume % Reihen ab', prisma: 'Schaffe % PRISMA', combo: 'Erreiche Combo x%', score: '% Punkte in einer Runde', games: 'Spiele % Runden', gems: 'Sammle % 💎', levels: 'Schaffe % Level', big: '% mal 2+ Reihen auf einmal' },
     level: 'Level', levelDone: 'GESCHAFFT!', levelFail: 'Level gescheitert', almost: 'Es fehlten nur noch %!', pointsWord: 'Punkte',
     goalGems: 'Sammle % 💎', goalScore: 'Erreiche % Punkte', goalPrisma: 'Schaffe % PRISMA', next: 'WEITER', endless: 'ENDLOS',
     saved: 'Spielstand gespeichert', missBy: 'Nur noch % Punkte bis zum Rekord!', clear: 'FELD LEER!',
@@ -81,6 +84,9 @@ const T = {
     dailyDone: 'Played today · best', dailyNew: 'New puzzle today!',
     words: ['', 'Good!', 'Great!', 'Amazing!', 'Incredible!', 'GODLIKE!'],
     prisma: 'PRISMA!', perfect: 'PERFECT!', combo: 'Combo', dailyTitle: 'Daily challenge',
+    missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
+    mDone: 'Mission complete!', allDone: 'All missions! +100 🪙', equip: 'Use', equipped: 'Active', notEnough: 'Not enough coins',
+    m: { lines: 'Clear % lines', prisma: 'Make % PRISMA', combo: 'Reach combo x%', score: 'Score % in one game', games: 'Play % games', gems: 'Collect % 💎', levels: 'Beat % levels', big: 'Clear 2+ lines at once % times' },
     level: 'Level', levelDone: 'COMPLETE!', levelFail: 'Level failed', almost: 'Only % to go!', pointsWord: 'points',
     goalGems: 'Collect % 💎', goalScore: 'Reach % points', goalPrisma: 'Make % PRISMA', next: 'NEXT', endless: 'ENDLESS',
     saved: 'Game saved', missBy: 'Only % points short of your best!', clear: 'BOARD CLEAR!',
@@ -95,9 +101,42 @@ const store = {
   set(k, v) { try { localStorage.setItem('prisma_' + k, JSON.stringify(v)); } catch (e) {} },
   del(k) { try { localStorage.removeItem('prisma_' + k); } catch (e) {} },
 };
-const settings = Object.assign({ sound: true, vibe: true }, store.get('settings', {}));
-const stats = Object.assign({ level: 1, levelBest: {}, best: 0, games: 0, lines: 0, prismas: 0, lastDay: '', streak: 0, dailyDay: '', dailyBest: 0, tutorial: false }, store.get('stats', {}));
+const settings = Object.assign({ sound: true, vibe: true, skin: 'jelly' }, store.get('settings', {}));
+const stats = Object.assign({ coins: 0, skins: ['jelly'], missions: null, level: 1, levelBest: {}, best: 0, games: 0, lines: 0, prismas: 0, lastDay: '', streak: 0, dailyDay: '', dailyBest: 0, tutorial: false }, store.get('stats', {}));
 function saveStats() { store.set('stats', stats); }
+
+// ---------------------------------------------------------------- missions & coins
+const MISSION_POOL = [
+  ['lines', [15, 25, 40]], ['prisma', [1, 2, 3]], ['combo', [4, 6, 8], true], ['score', [1000, 2000, 3500], true],
+  ['games', [2, 3, 5]], ['gems', [10, 20, 30]], ['levels', [1, 2, 3]], ['big', [2, 4, 6]],
+];
+function ensureMissions() {
+  const day = todayKey();
+  if (stats.missions && stats.missions.day === day) return;
+  const r = mulberry32(hashStr('missions-' + day));
+  const pool = MISSION_POOL.slice().sort(() => r() - 0.5).slice(0, 3);
+  stats.missions = { day, bonus: false, list: pool.map(([id, ns, max]) => ({ id, n: ns[Math.floor(r() * ns.length)], have: 0, max: !!max, done: false })) };
+  saveStats();
+}
+function track(id, v) {
+  ensureMissions();
+  let changed = false;
+  for (const m of stats.missions.list) {
+    if (m.id !== id || m.done) continue;
+    m.have = m.max ? Math.max(m.have, v) : m.have + v;
+    changed = true;
+    if (m.have >= m.n) {
+      m.have = m.n; m.done = true; stats.coins += 60;
+      setTimeout(() => { toast('🎯 ' + T.mDone + ' +60 🪙'); Audio.record(); }, 600);
+    }
+  }
+  if (changed && !stats.missions.bonus && stats.missions.list.every(m => m.done)) {
+    stats.missions.bonus = true; stats.coins += 100;
+    setTimeout(() => toast('🏆 ' + T.allDone), 2400);
+  }
+  if (changed) saveStats();
+}
+function missionText(m) { return T.m[m.id].replace('%', m.n); }
 
 // ---------------------------------------------------------------- RNG
 function mulberry32(a) {
@@ -208,8 +247,17 @@ function resize() {
 }
 
 // pre-rendered jelly blocks
-function blockSprite(color, size) {
-  const key = color.base + '|' + Math.round(size * DPR);
+const SKINS = [
+  { id: 'jelly', price: 0, de: 'Gelee', en: 'Jelly' },
+  { id: 'candy', price: 300, de: 'Bonbon', en: 'Candy' },
+  { id: 'neon', price: 600, de: 'Neon', en: 'Neon' },
+  { id: 'gem', price: 900, de: 'Juwel', en: 'Jewel' },
+  { id: 'bubble', price: 1200, de: 'Blasen', en: 'Bubbles' },
+  { id: 'pixel', price: 1600, de: 'Retro', en: 'Retro' },
+];
+function blockSprite(color, size, skin) {
+  skin = skin || settings.skin || 'jelly';
+  const key = skin + '|' + color.base + '|' + Math.round(size * DPR);
   let c = spriteCache.get(key);
   if (c) return c;
   const px = Math.max(4, Math.round(size * DPR));
@@ -217,23 +265,58 @@ function blockSprite(color, size) {
   const g = c.getContext('2d');
   const r = px * 0.2, m = px * 0.04;
   const rr = (x, y, w, h, rad) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, rad) : g.rect(x, y, w, h); };
-  // body
-  rr(m, m, px - 2 * m, px - 2 * m, r);
-  g.fillStyle = color.dark; g.fill();
-  // top face
-  const grad = g.createLinearGradient(0, 0, 0, px);
-  grad.addColorStop(0, color.light); grad.addColorStop(0.45, color.base); grad.addColorStop(1, color.base);
-  rr(m, m, px - 2 * m, px - 2 * m - px * 0.1, r);
-  g.fillStyle = grad; g.fill();
-  // inner bevel
-  rr(px * 0.17, px * 0.15, px * 0.66, px * 0.56, r * 0.6);
-  const g2 = g.createLinearGradient(0, px * 0.15, 0, px * 0.7);
-  g2.addColorStop(0, 'rgba(255,255,255,0.22)'); g2.addColorStop(1, 'rgba(255,255,255,0.02)');
-  g.fillStyle = g2; g.fill();
-  // shine
-  g.fillStyle = 'rgba(255,255,255,0.75)';
-  rr(px * 0.16, px * 0.1, px * 0.22, px * 0.08, px * 0.04); g.fill();
-  rr(px * 0.12, px * 0.12, px * 0.08, px * 0.16, px * 0.04); g.fill();
+  if (skin === 'neon') {
+    rr(px * 0.08, px * 0.08, px * 0.84, px * 0.84, r * 0.8);
+    g.fillStyle = color.glow + '0.18)'; g.fill();
+    g.shadowColor = color.base; g.shadowBlur = px * 0.12;
+    g.lineWidth = px * 0.09; g.strokeStyle = color.light; g.stroke();
+    g.shadowBlur = 0;
+    rr(px * 0.3, px * 0.3, px * 0.4, px * 0.4, px * 0.08); g.fillStyle = color.base; g.globalAlpha = 0.55; g.fill(); g.globalAlpha = 1;
+  } else if (skin === 'gem') {
+    const i = px * 0.24, o = m;
+    g.fillStyle = color.dark; g.fillRect(o, o, px - 2 * o, px - 2 * o);
+    const tri = (pts, fill) => { g.beginPath(); g.moveTo(pts[0], pts[1]); for (let k = 2; k < pts.length; k += 2) g.lineTo(pts[k], pts[k + 1]); g.closePath(); g.fillStyle = fill; g.fill(); };
+    tri([o, o, px - o, o, px - i, i, i, i], color.light);
+    tri([o, o, i, i, i, px - i, o, px - o], color.base);
+    tri([px - o, o, px - o, px - o, px - i, px - i, px - i, i], color.dark);
+    tri([o, px - o, px - o, px - o, px - i, px - i, i, px - i], color.dark);
+    const gg = g.createLinearGradient(i, i, px - i, px - i); gg.addColorStop(0, color.light); gg.addColorStop(1, color.base);
+    g.fillStyle = gg; g.fillRect(i, i, px - 2 * i, px - 2 * i);
+    g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(i + px * 0.05, i + px * 0.05, px * 0.12, px * 0.05);
+  } else if (skin === 'bubble') {
+    const R = px * 0.45;
+    const gr = g.createRadialGradient(px * 0.38, px * 0.35, px * 0.05, px / 2, px / 2, R);
+    gr.addColorStop(0, color.light); gr.addColorStop(0.6, color.base); gr.addColorStop(1, color.dark);
+    g.beginPath(); g.arc(px / 2, px / 2, R, 0, Math.PI * 2); g.fillStyle = gr; g.fill();
+    g.beginPath(); g.ellipse(px * 0.36, px * 0.3, px * 0.12, px * 0.07, -0.6, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,.8)'; g.fill();
+  } else if (skin === 'pixel') {
+    const u = px / 8;
+    g.fillStyle = color.dark; g.fillRect(0, 0, px, px);
+    g.fillStyle = color.base; g.fillRect(u, u, px - 2 * u, px - 2 * u);
+    g.fillStyle = color.light; g.fillRect(u, u, px - 2 * u, u); g.fillRect(u, u, u, px - 2 * u);
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(2 * u, 2 * u, u, u);
+  } else {
+    rr(m, m, px - 2 * m, px - 2 * m, r);
+    g.fillStyle = color.dark; g.fill();
+    const grad = g.createLinearGradient(0, 0, 0, px);
+    grad.addColorStop(0, color.light); grad.addColorStop(0.45, color.base); grad.addColorStop(1, color.base);
+    rr(m, m, px - 2 * m, px - 2 * m - px * 0.1, r);
+    g.fillStyle = grad; g.fill();
+    if (skin === 'candy') {
+      g.save(); rr(m, m, px - 2 * m, px - 2 * m - px * 0.1, r); g.clip();
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = px * 0.1;
+      for (let k = -px; k < px * 2; k += px * 0.26) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k - px, px); g.stroke(); }
+      g.restore();
+    } else {
+      rr(px * 0.17, px * 0.15, px * 0.66, px * 0.56, r * 0.6);
+      const g2 = g.createLinearGradient(0, px * 0.15, 0, px * 0.7);
+      g2.addColorStop(0, 'rgba(255,255,255,0.22)'); g2.addColorStop(1, 'rgba(255,255,255,0.02)');
+      g.fillStyle = g2; g.fill();
+    }
+    g.fillStyle = 'rgba(255,255,255,0.75)';
+    rr(px * 0.16, px * 0.1, px * 0.22, px * 0.08, px * 0.04); g.fill();
+    rr(px * 0.12, px * 0.12, px * 0.08, px * 0.16, px * 0.04); g.fill();
+  }
   spriteCache.set(key, c);
   return c;
 }
@@ -528,6 +611,8 @@ function place(slot, gx, gy) {
     game.maxCombo = Math.max(game.maxCombo, game.combo);
     game.lines += nLines;
     stats.lines += nLines;
+    track('lines', nLines); track('combo', game.combo);
+    if (nLines >= 2) track('big', 1);
 
     const toClear = new Set();
     a.rows.forEach(r => { for (let x = 0; x < N; x++) toClear.add(idx(x, r)); });
@@ -536,11 +621,12 @@ function place(slot, gx, gy) {
     if (a.prisma.length) {
       game.prismas += a.prismaLines.length; stats.prismas += a.prismaLines.length;
       if (game.goal && game.goal.type === 'prisma') game.goal.have += a.prismaLines.length;
+      track('prisma', a.prismaLines.length);
       for (let k = 0; k < N * N; k++) if (a.prisma.includes(game.grid[k]) && !toClear.has(k)) { toClear.add(k); prismaCells++; }
     }
     // score: lines^2 style + combo multiplier + prisma bonus
     let lineScore = 10 * nLines * (nLines + 1) / 2 * 2;
-    lineScore += prismaCells * 5 + a.prismaLines.length * 60;
+    lineScore += prismaCells * 10 + a.prismaLines.length * 150;
     const mult = Math.min(game.combo, 20);
     gained += lineScore * mult;
 
@@ -599,7 +685,7 @@ function place(slot, gx, gy) {
   checkOver();
 }
 function collectGem(k, px, py, delay) {
-  game.gems[k] = 0; game.gemsGot++;
+  game.gems[k] = 0; game.gemsGot++; track('gems', 1);
   if (game.goal && game.goal.type === 'gems') game.goal.have = Math.min(game.goal.target, game.goal.have + 1);
   fx.flyGems.push({ x: px + L.cell / 2, y: py + L.cell / 2, t0: time + delay + 0.1 });
 }
@@ -608,6 +694,8 @@ function winLevel() {
   const n = game.level;
   stats.level = Math.max(stats.level, n + 1);
   stats.levelBest[n] = Math.max(stats.levelBest[n] || 0, game.score);
+  game.coinsWon = 25 + n * 2; stats.coins += game.coinsWon;
+  track('levels', 1); track('games', 1);
   saveStats();
   store.del('level_save');
   setTimeout(() => {
@@ -963,7 +1051,18 @@ function drawHud() {
   drawCombo();
 }
 function drawCombo() {
-  if (game.combo >= 1) {
+  const pv = drag && drag.valid && drag.preview;
+  if (pv && pv.prisma.length) {
+    ctx.save(); ctx.translate(W / 2, L.by - 16); const sc = 1 + Math.sin(time * 10) * 0.06; ctx.scale(sc, sc);
+    ctx.font = '900 20px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const str = '🌈 PRISMA! 🌈'; const w = ctx.measureText(str).width;
+    const g = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
+    COLORS.forEach((c, j) => g.addColorStop(((j / COLORS.length) + time * 0.8) % 1, c.light));
+    ctx.lineWidth = 5; ctx.strokeStyle = '#2a0a5a'; ctx.lineJoin = 'round'; ctx.strokeText(str, 0, 0);
+    ctx.fillStyle = g; ctx.fillText(str, 0, 0); ctx.restore();
+    return;
+  }
+  if (game.combo >= 2) {
     const left = 3 - game.sinceClear;
     ctx.textAlign = 'center';
     ctx.font = '900 16px Nunito, system-ui, sans-serif';
@@ -983,6 +1082,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   drawBackground();
+  if (!game || state === 'menu') { drawParticles(dt); }
   if (game) {
     ctx.save();
     if (fx.shake > 0.2) { ctx.translate((Math.random() - 0.5) * fx.shake, (Math.random() - 0.5) * fx.shake); fx.shake *= Math.pow(0.0015, dt); } else fx.shake = 0;
@@ -1049,6 +1149,10 @@ function updateStreak() {
 }
 function refreshStart() {
   $('start-streak').textContent = stats.streak > 0 ? '🔥 ' + stats.streak + ' ' + T.streak : '';
+  ensureMissions();
+  $('coins').textContent = stats.coins;
+  const open = stats.missions.list.filter(m => !m.done).length;
+  $('mission-badge').textContent = open || '';
   $('endless-info').textContent = stats.best > 0 ? '👑 ' + stats.best : '';
   $('level-label').textContent = T.level.toUpperCase() + ' ' + stats.level;
   $('level-info').textContent = goalText(levelGoal(stats.level));
@@ -1084,6 +1188,10 @@ function showGameOver() {
   if (!game) return;
   state = 'over';
   stats.games++;
+  track('games', 1); if (!game.level) track('score', game.score);
+  const earned = Math.floor(game.score / 40) - (game.coinsPaid || 0);
+  if (earned > 0) { stats.coins += earned; game.coinsPaid = (game.coinsPaid || 0) + earned; }
+  $('over-coins').textContent = earned > 0 ? '+' + earned + ' 🪙' : '';
   const isDaily = game.daily, lvl = game.level;
   const prevBest = lvl ? Infinity : isDaily ? stats.dailyBest : stats.best;
   const newBest = game.score > prevBest;
@@ -1154,12 +1262,48 @@ function showWin() {
   state = 'over';
   $('win-title').textContent = T.level + ' ' + game.level;
   $('win-score').textContent = game.score;
+  $('win-coins').textContent = '+' + game.coinsWon + ' 🪙';
   $('win-next').textContent = T.level + ' ' + stats.level + ': ' + goalText(levelGoal(stats.level));
   show('screen-win');
 }
 $('btn-revive').onclick = () => revive();
 $('btn-howto').onclick = () => { Audio.click(); show('screen-howto'); };
 $('btn-howto-ok').onclick = () => { Audio.click(); if (game && state === 'pause') { state = 'play'; show(null); } else goMenu(); };
+function renderMissions() {
+  ensureMissions();
+  $('mission-list').innerHTML = stats.missions.list.map(m => `<div class="mission ${m.done ? 'done' : ''}"><div class="mt">${missionText(m)}<div class="bar"><i style="width:${Math.round(m.have / m.n * 100)}%"></i></div></div><div class="rw">${m.done ? '✔' : m.have + '/' + m.n}<br>+60 🪙</div></div>`).join('');
+}
+function skinPreview(skin) {
+  const c = document.createElement('canvas'); const w = 84, h = 56; c.width = w * DPR; c.height = h * DPR;
+  const g = c.getContext('2d'); const sz = 26;
+  [[0, 0, 0], [1, 0, 4], [2, 0, 3], [0, 1, 5], [1, 1, 2], [2, 1, 1]].forEach(([x, y, col]) => g.drawImage(blockSprite(COLORS[col], sz, skin), (3 + x * sz) * DPR, (2 + y * sz) * DPR, sz * DPR, sz * DPR));
+  return c;
+}
+function renderShop() {
+  $('shop-coins').textContent = stats.coins;
+  const list = $('shop-list'); list.innerHTML = '';
+  SKINS.forEach(sk => {
+    const owned = stats.skins.includes(sk.id), active = settings.skin === sk.id;
+    const b = document.createElement('button');
+    b.className = 'skin' + (active ? ' active' : '') + (!owned ? ' locked' : '') + (!owned && stats.coins < sk.price ? ' cant' : '');
+    b.appendChild(skinPreview(sk.id));
+    const nm = document.createElement('div'); nm.textContent = sk[LANG]; b.appendChild(nm);
+    const pr = document.createElement('div'); pr.className = 'pr'; pr.textContent = active ? '✔ ' + T.equipped : owned ? T.equip : '🪙 ' + sk.price; b.appendChild(pr);
+    b.onclick = () => {
+      if (!owned) {
+        if (stats.coins < sk.price) { toast(T.notEnough); Audio.bad(); return; }
+        stats.coins -= sk.price; stats.skins.push(sk.id); saveStats(); Audio.record(); confetti();
+      } else Audio.click();
+      settings.skin = sk.id; store.set('settings', settings); spriteCache = new Map();
+      renderShop(); refreshStart();
+    };
+    list.appendChild(b);
+  });
+}
+$('btn-missions').onclick = () => { Audio.click(); renderMissions(); show('screen-missions'); };
+$('btn-shop').onclick = () => { Audio.click(); renderShop(); show('screen-shop'); };
+$('btn-missions-ok').onclick = () => { Audio.click(); goMenu(); };
+$('btn-shop-ok').onclick = () => { Audio.click(); goMenu(); };
 function refreshToggles() {
   $('tg-sound').textContent = T.sound; $('tg-sound').classList.toggle('off', !settings.sound);
   $('tg-vibe').textContent = T.vibe; $('tg-vibe').classList.toggle('off', !settings.vibe);
