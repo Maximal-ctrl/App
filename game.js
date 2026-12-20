@@ -66,7 +66,7 @@ const T = {
     dailyDone: 'Heute gespielt · Bestwert', dailyNew: 'Neues Puzzle heute!',
     words: ['', 'Gut!', 'Super!', 'Wahnsinn!', 'Unglaublich!', 'GÖTTLICH!'],
     prisma: 'PRISMA!', perfect: 'PERFEKT!', combo: 'Combo', dailyTitle: 'Tages-Challenge',
-    share: 'Teilen', shareText: 'Ich habe % Punkte in PRISMA geschafft! Schaffst du mehr? 🌈', shareLevel: 'Ich hänge in PRISMA bei Level % fest. Schaffst du es? 🌈', copied: 'Link kopiert!', noSpace: 'Kein Platz!', missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
+    share: 'Teilen', shareText: 'Ich habe % Punkte in PRISMA geschafft! Schaffst du mehr? 🌈', shareLevel: 'Ich hänge in PRISMA bei Level % fest. Schaffst du es? 🌈', copied: 'Link kopiert!', noSpace: 'Kein Platz!', dayBonus: 'Tag % in Folge!', chest: 'Kapitel-Truhe', chapter: 'Kapitel', missions: 'Aufgaben', skins: 'Skins', ok2: 'Fertig', missionSub: 'Jeden Tag neu · +60 🪙 pro Aufgabe',
     mDone: 'Aufgabe erledigt!', allDone: 'Alle Aufgaben! +100 🪙', equip: 'Benutzen', equipped: 'Aktiv', notEnough: 'Nicht genug Münzen',
     m: { lines: 'Räume % Reihen ab', prisma: 'Schaffe % PRISMA', combo: 'Erreiche Combo x%', score: '% Punkte in einer Runde', games: 'Spiele % Runden', gems: 'Sammle % 💎', levels: 'Schaffe % Level', big: '% mal 2+ Reihen auf einmal' },
     level: 'Level', levelDone: 'GESCHAFFT!', levelFail: 'Level gescheitert', almost: 'Es fehlten nur noch %!', pointsWord: 'Punkte',
@@ -87,7 +87,7 @@ const T = {
     dailyDone: 'Played today · best', dailyNew: 'New puzzle today!',
     words: ['', 'Good!', 'Great!', 'Amazing!', 'Incredible!', 'GODLIKE!'],
     prisma: 'PRISMA!', perfect: 'PERFECT!', combo: 'Combo', dailyTitle: 'Daily challenge',
-    share: 'Share', shareText: 'I scored % points in PRISMA! Can you beat me? 🌈', shareLevel: 'I\'m stuck on level % in PRISMA. Can you beat it? 🌈', copied: 'Link copied!', noSpace: 'No space!', missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
+    share: 'Share', shareText: 'I scored % points in PRISMA! Can you beat me? 🌈', shareLevel: 'I\'m stuck on level % in PRISMA. Can you beat it? 🌈', copied: 'Link copied!', noSpace: 'No space!', dayBonus: 'Day % streak!', chest: 'Chapter chest', chapter: 'Chapter', missions: 'Missions', skins: 'Skins', ok2: 'Done', missionSub: 'New every day · +60 🪙 each',
     mDone: 'Mission complete!', allDone: 'All missions! +100 🪙', equip: 'Use', equipped: 'Active', notEnough: 'Not enough coins',
     m: { lines: 'Clear % lines', prisma: 'Make % PRISMA', combo: 'Reach combo x%', score: 'Score % in one game', games: 'Play % games', gems: 'Collect % 💎', levels: 'Beat % levels', big: 'Clear 2+ lines at once % times' },
     level: 'Level', levelDone: 'COMPLETE!', levelFail: 'Level failed', almost: 'Only % to go!', pointsWord: 'points',
@@ -270,6 +270,23 @@ function resize() {
   L.slotW = Math.min(W, 620) / 3;
   L.trayX0 = (W - L.slotW * 3) / 2;
   L.trayScale = Math.min(0.7, (L.slotW * 0.9) / (5 * L.cell), (L.trayH * 0.85) / (4 * L.cell));
+  L.land = false; L.cx = W / 2; L.hx = W / 2; L.tx = W / 2; L.lx = 16; L.colW = W;
+  if (W > H * 1.2 && H < 900) {
+    // landscape: board left, score + tray column right
+    L.land = true;
+    const m = 16;
+    const bsz = Math.min(H - 2 * m - sat - sab, W * 0.6, 640);
+    L.cell = Math.floor((bsz - 12) / N); L.bs = L.cell * N + 12;
+    const colW = Math.max(220, Math.min(420, W - L.bs - 3 * m * 2));
+    const total = L.bs + colW + m * 3;
+    L.bx = Math.round((W - total) / 2 + m); L.by = Math.round(sat + (H - sat - sab - L.bs) / 2);
+    const colX = L.bx + L.bs + m * 2;
+    L.colX = colX; L.colW = colW; L.cx = L.bx + L.bs / 2; L.hx = colX + colW / 2; L.tx = L.hx; L.lx = colX;
+    L.scoreY = sat + 92;
+    L.trayY = sat + 130; L.trayH = H - L.trayY - sab - 10;
+    L.slotH = L.trayH / 3;
+    L.trayScale = Math.min(0.62, (colW * 0.9) / (5 * L.cell), (L.slotH * 0.9) / (5 * L.cell));
+  }
   spriteCache = new Map();
   if (game) layoutTray();
 }
@@ -429,7 +446,7 @@ function newGame(daily = false, level = 0) {
     revived: false, daily, level, over: false, won: false,
     bestAtStart: level ? (stats.levelBest[level] || 0) : daily ? stats.dailyBest : stats.best,
   };
-  if (level) { setupLevel(level); setTimeout(() => addText(goalText(game.goal), W / 2, L.by + L.bs / 2, { size: 34, color: '#fff', stroke: '#3a1a8a', life: 1.8, rise: 0, kind: 'word' }), 250); }
+  if (level) { setupLevel(level); setTimeout(() => addText(goalText(game.goal), L.cx, L.by + L.bs / 2, { size: 34, color: '#fff', stroke: '#3a1a8a', life: 1.8, rise: 0, kind: 'word' }), 250); }
   displayScore = 0;
   fx.particles.length = fx.texts.length = fx.dying.length = fx.rings.length = fx.beams.length = 0;
   fx.pops.clear(); fx.flyGems = [];
@@ -648,6 +665,7 @@ function layoutTray() {
   if (!game) return;
   game.tray.forEach((p, i) => {
     if (!p) return;
+    if (L.land) { p.cx = L.hx; p.cy = L.trayY + L.slotH * (i + 0.5); return; }
     p.cx = L.trayX0 + L.slotW * (i + 0.5);
     p.cy = L.trayY + Math.min(L.trayH * 0.42, L.cell * 2.4);
   });
@@ -720,15 +738,15 @@ function place(slot, gx, gy) {
     if (a.prisma.length) {
       setTimeout(() => Audio.prisma(), 120);
       fx.flash = 1; fx.flashColor = COLORS[a.prisma[0]].base;
-      addText(T.prisma, W / 2, L.by + L.bs * 0.42, { size: 64, rainbow: true, life: 1.6, kind: 'word' });
+      addText(T.prisma, L.cx, L.by + L.bs * 0.42, { size: 64, rainbow: true, life: 1.6, kind: 'word' });
       fx.rings.push({ x: centerX, y: centerY, t0: time, color: COLORS[a.prisma[0]].base });
     } else if (nLines >= 2 || game.combo >= 3) {
-      addText(word, W / 2, L.by + L.bs * 0.42, { size: 46 + nLines * 4, color: '#fff', stroke: colorOf(p.color).dark, life: 1.2, kind: 'word' });
+      addText(word, L.cx, L.by + L.bs * 0.42, { size: 46 + nLines * 4, color: '#fff', stroke: colorOf(p.color).dark, life: 1.2, kind: 'word' });
     }
-    if (game.combo >= 2) addText(T.combo + ' ' + game.combo, W / 2, L.by + L.bs * 0.42 + (a.prisma.length || nLines >= 2 || game.combo >= 3 ? 64 : 0), { size: 34, color: '#ffd60a', stroke: '#7a3b00', life: 1.1, delay: 0.08, kind: 'combo' });
+    if (game.combo >= 2) addText(T.combo + ' ' + game.combo, L.cx, L.by + L.bs * 0.42 + (a.prisma.length || nLines >= 2 || game.combo >= 3 ? 64 : 0), { size: 34, color: '#ffd60a', stroke: '#7a3b00', life: 1.1, delay: 0.08, kind: 'combo' });
     if (empty) {
       setTimeout(() => Audio.perfect(), 350);
-      addText(T.clear, W / 2, L.by + L.bs * 0.6, { size: 48, rainbow: true, life: 1.8, delay: 0.3 });
+      addText(T.clear, L.cx, L.by + L.bs * 0.6, { size: 48, rainbow: true, life: 1.8, delay: 0.3 });
       fx.flash = 1; fx.flashColor = '#ffffff';
     }
   } else {
@@ -740,7 +758,7 @@ function place(slot, gx, gy) {
   game.score += gained;
   if (!game.recordShown && game.bestAtStart > 0 && game.score > game.bestAtStart) {
     game.recordShown = true;
-    setTimeout(() => { addText(T.newBest, W / 2, L.scoreY + 46, { size: 30, rainbow: true, life: 2.2, rise: 10 }); confetti(); Audio.record(); vibrate([30, 50, 30, 50, 80]); }, 400);
+    setTimeout(() => { addText(T.newBest, L.hx, L.scoreY + 46, { size: 30, rainbow: true, life: 2.2, rise: 10 }); confetti(); Audio.record(); vibrate([30, 50, 30, 50, 80]); }, 400);
   }
   game.hint = false;
   if (!game.level) {
@@ -750,7 +768,7 @@ function place(slot, gx, gy) {
       game.milestone = reached;
       const m = MS[reached - 1];
       setTimeout(() => {
-        addText('⭐ ' + m.toLocaleString(LANG) + ' ⭐', W / 2, L.trayY + 20, { size: 30, color: '#ffd60a', stroke: '#5a3000', life: 1.6, kind: 'ms', rise: 30 });
+        addText('⭐ ' + m.toLocaleString(LANG) + ' ⭐', L.tx, L.trayY + 20, { size: 30, color: '#ffd60a', stroke: '#5a3000', life: 1.6, kind: 'ms', rise: 30 });
         Audio.pop(10); Audio.pop(12);
       }, 300);
     }
@@ -774,12 +792,13 @@ function winLevel() {
   stats.level = Math.max(stats.level, n + 1);
   stats.levelBest[n] = Math.max(stats.levelBest[n] || 0, game.score);
   game.coinsWon = 25 + n * 2; stats.coins += game.coinsWon;
+  game.chest = n % 10 === 0 ? 250 + n * 5 : 0; stats.coins += game.chest;
   track('levels', 1); track('games', 1);
   saveStats();
   store.del('level_save');
   setTimeout(() => {
     Audio.record(); confetti(); vibrate([30, 40, 30, 40, 100]);
-    addText(T.levelDone, W / 2, L.by + L.bs * 0.45, { size: 52, rainbow: true, life: 2 });
+    addText(T.levelDone, L.cx, L.by + L.bs * 0.45, { size: 52, rainbow: true, life: 2 });
   }, 450);
   setTimeout(() => showWin(), 1900);
 }
@@ -798,7 +817,7 @@ function checkOver() {
     for (let k = 0; k < N * N; k++) if (game.grid[k] !== -1) cells.push(k);
     cells.sort((a, b) => (b / N | 0) - (a / N | 0) || (a % N) - (b % N));
     game.greyOrder = new Map(cells.map((k, i) => [k, time + i * 0.012]));
-    addText(T.noSpace, W / 2, L.by + L.bs / 2, { size: 44, color: '#fff', stroke: '#5a1030', life: 1.6, rise: 0, delay: 0.3, kind: 'word' });
+    addText(T.noSpace, L.cx, L.by + L.bs / 2, { size: 44, color: '#fff', stroke: '#5a1030', life: 1.6, rise: 0, delay: 0.3, kind: 'word' });
     if (!window.__sim) setTimeout(showGameOver, 1100 + cells.length * 6);
   }
 }
@@ -826,6 +845,11 @@ function confetti() {
 
 // ---------------------------------------------------------------- input
 function slotAt(x, y) {
+  if (L.land) {
+    if (x < L.colX - 10 || y < L.trayY) return -1;
+    const i = Math.floor((y - L.trayY) / L.slotH);
+    return i >= 0 && i <= 2 && game.tray[i] ? i : -1;
+  }
   if (y < L.trayY - 10 || y > H) return -1;
   const i = Math.floor((x - L.trayX0) / L.slotW);
   if (i < 0 || i > 2) return -1;
@@ -878,7 +902,7 @@ function endDrag(e) {
   else {
     const p = game.tray[d.slot];
     if (p) { p.returning = { x: d.left + p.shape.w * L.cell / 2, y: d.top + p.shape.h * L.cell / 2, t0: time }; }
-    if (d.y < L.trayY - 20) Audio.bad();
+    if (L.land ? d.x < L.colX : d.y < L.trayY - 20) Audio.bad();
   }
 }
 cvs.addEventListener('pointerup', endDrag);
@@ -1090,7 +1114,7 @@ function drawFlyGems() {
     if (t < 0) { drawGem(f.x - L.cell / 2, f.y - L.cell / 2, L.cell, 1, 1.15); continue; }
     if (t >= 1) { fx.flyGems.splice(i, 1); fx.goalPulse = time; Audio.pop(9); continue; }
     const e = t * t * (3 - 2 * t);
-    const tx = W / 2 - 40, ty = L.scoreY;
+    const tx = L.hx - 40, ty = L.scoreY;
     const x = f.x + (tx - f.x) * e, y = f.y + (ty - f.y) * e - Math.sin(e * Math.PI) * 120;
     drawGem(x - L.cell / 2, y - L.cell / 2, L.cell, 1, 1.2 - e * 0.4);
   }
@@ -1099,12 +1123,12 @@ function drawLevelHud() {
   const g = game.goal;
   ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   ctx.font = '900 20px Nunito, system-ui, sans-serif'; ctx.fillStyle = '#ffd60a';
-  ctx.fillText(T.level + ' ' + game.level, 16, L.sat + 34);
+  ctx.fillText(T.level + ' ' + game.level, L.lx, L.sat + 34);
   ctx.font = '800 15px Nunito, system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.75)';
-  ctx.fillText(String(game.score), 16, L.sat + 58);
+  ctx.fillText(String(game.score), L.lx, L.sat + 58);
   const pulseT = fx.goalPulse ? time - fx.goalPulse : 9;
   const sc = 1 + (pulseT < 0.25 ? Math.sin(pulseT / 0.25 * Math.PI) * 0.25 : 0);
-  ctx.save(); ctx.translate(W / 2, L.scoreY); ctx.scale(sc, sc);
+  ctx.save(); ctx.translate(L.hx, L.scoreY); ctx.scale(sc, sc);
   ctx.textAlign = 'center'; ctx.font = '900 40px Nunito, system-ui, sans-serif';
   ctx.lineJoin = 'round'; ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(0,0,0,.25)';
   const have = g.type === 'score' ? Math.round(displayScore) : g.have;
@@ -1114,7 +1138,7 @@ function drawLevelHud() {
   ctx.strokeText(str, 10, 0); ctx.fillStyle = '#fff'; ctx.fillText(str, 10, 0);
   ctx.restore();
   // progress bar
-  const bw = Math.min(220, W * 0.5), bh = 8, bx = W / 2 - bw / 2, by = L.scoreY + 30;
+  const bw = Math.min(220, L.colW * 0.8), bh = 8, bx = L.hx - bw / 2, by = L.scoreY + 30;
   roundRect(bx, by, bw, bh, 4); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fill();
   const k = Math.min(1, have / g.target);
   if (k > 0) { roundRect(bx, by, Math.max(bh, bw * k), bh, 4); ctx.fillStyle = '#33d17a'; ctx.fill(); }
@@ -1125,13 +1149,13 @@ function drawHud() {
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.font = '800 20px Nunito, system-ui, sans-serif';
   ctx.fillStyle = '#ffd60a';
-  ctx.fillText('👑 ' + best, 16, L.sat + 34);
-  if (game.daily) { ctx.fillStyle = '#9fb4ff'; ctx.font = '800 14px Nunito, system-ui, sans-serif'; ctx.fillText(T.dailyTitle, 16, L.sat + 58); }
+  ctx.fillText('👑 ' + best, L.lx, L.sat + 34);
+  if (game.daily) { ctx.fillStyle = '#9fb4ff'; ctx.font = '800 14px Nunito, system-ui, sans-serif'; ctx.fillText(T.dailyTitle, L.lx, L.sat + 58); }
   // score
   displayScore += (game.score - displayScore) * 0.18;
   if (Math.abs(game.score - displayScore) < 0.5) displayScore = game.score;
   const pulse = 1 + Math.min(0.25, (game.score - displayScore) / 400);
-  ctx.save(); ctx.translate(W / 2, L.scoreY); ctx.scale(pulse, pulse);
+  ctx.save(); ctx.translate(L.hx, L.scoreY); ctx.scale(pulse, pulse);
   ctx.textAlign = 'center';
   ctx.font = '900 48px Nunito, system-ui, sans-serif';
   ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineJoin = 'round';
@@ -1145,7 +1169,7 @@ function drawHud() {
 function drawCombo() {
   const pv = drag && drag.valid && drag.preview;
   if (pv && pv.prisma.length) {
-    ctx.save(); ctx.translate(W / 2, L.by - 16); const sc = 1 + Math.sin(time * 10) * 0.06; ctx.scale(sc, sc);
+    ctx.save(); ctx.translate(L.cx, L.by - 16); const sc = 1 + Math.sin(time * 10) * 0.06; ctx.scale(sc, sc);
     ctx.font = '900 20px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const str = '🌈 PRISMA! 🌈'; const w = ctx.measureText(str).width;
     const g = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
@@ -1160,10 +1184,10 @@ function drawCombo() {
     ctx.font = '900 16px Nunito, system-ui, sans-serif';
     const y = L.by - 16;
     const label = '🔥 ' + T.combo + ' x' + game.combo;
-    ctx.fillStyle = '#ffb347'; ctx.fillText(label, W / 2, y);
+    ctx.fillStyle = '#ffb347'; ctx.fillText(label, L.cx, y);
     for (let i = 0; i < 3; i++) {
       ctx.fillStyle = i < left ? '#ff7a1a' : 'rgba(255,255,255,.18)';
-      ctx.beginPath(); ctx.arc(W / 2 + 72 + i * 12, y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(L.cx + 72 + i * 12, y, 4, 0, Math.PI * 2); ctx.fill();
     }
   }
 }
@@ -1237,7 +1261,10 @@ function updateStreak() {
   const y = new Date(); y.setDate(y.getDate() - 1);
   const yk = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
   stats.streak = stats.lastDay === yk ? stats.streak + 1 : 1;
+  const bonus = Math.min(100, 20 * stats.streak);
+  stats.coins += bonus;
   stats.lastDay = today; saveStats();
+  setTimeout(() => { toast('🔥 ' + T.dayBonus.replace('%', stats.streak) + ' +' + bonus + ' 🪙'); Audio.pop(8); }, 700);
 }
 function refreshStart() {
   $('start-streak').textContent = stats.streak > 0 ? '🔥 ' + stats.streak + ' ' + T.streak : '';
@@ -1247,7 +1274,9 @@ function refreshStart() {
   $('mission-badge').textContent = open || '';
   $('endless-info').textContent = stats.best > 0 ? '👑 ' + stats.best : '';
   $('level-label').textContent = T.level.toUpperCase() + ' ' + stats.level;
+  const ch = Math.ceil(stats.level / 10), inCh = (stats.level - 1) % 10;
   $('level-info').textContent = goalText(levelGoal(stats.level));
+  $('chapter').innerHTML = `<span>${T.chapter} ${ch}</span><span class="dots">${Array.from({ length: 10 }, (_, i) => `<i class="${i < inCh ? 'on' : ''}"></i>`).join('')}</span><span>🎁</span>`;
   $('daily-info').textContent = stats.dailyDay === todayKey() ? T.dailyDone + ' ' + stats.dailyBest : T.dailyNew;
 }
 function goMenu() { state = 'menu'; refreshStart(); show('screen-start'); }
@@ -1354,7 +1383,8 @@ function showWin() {
   state = 'over';
   $('win-title').textContent = T.level + ' ' + game.level;
   $('win-score').textContent = game.score;
-  $('win-coins').textContent = '+' + game.coinsWon + ' 🪙';
+  $('win-coins').textContent = '+' + game.coinsWon + ' 🪙' + (game.chest ? '  ·  🎁 ' + T.chest + ' +' + game.chest + ' 🪙' : '');
+  if (game.chest) { confetti(); setTimeout(() => Audio.record(), 300); }
   $('win-next').textContent = T.level + ' ' + stats.level + ': ' + goalText(levelGoal(stats.level));
   show('screen-win');
 }
@@ -1420,6 +1450,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { Aud
 window.addEventListener('resize', resize);
 resize();
 buildLogo();
+updateStreak();
 refreshStart();
 show('screen-start');
 requestAnimationFrame(frame);
