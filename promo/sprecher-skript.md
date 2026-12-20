@@ -5,7 +5,7 @@ Passt zu `prisma-gameplay.mp4` (Hochformat, 1080×1920).
 
 ---
 
-[aufgeregt, schnell einsteigen] Leute, ich hab ein neues Spiel gefunden – und ich komm einfach nicht mehr davon los!
+[aufgeregt, schnell einsteigen] Leute, ich hab mein eigenes Handyspiel gebaut – und ich komm selbst nicht mehr davon los!
 
 [kurzes Kichern] Das Prinzip ist mega simpel: Blöcke aufs Feld ziehen, Reihe voll – [Betonung, lauter] BOOM, weg!
 
