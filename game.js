@@ -1301,9 +1301,9 @@ $('btn-share').onclick = async () => {
   const text = game.level ? T.shareLevel.replace('%', game.level) : T.shareText.replace('%', game.score);
   const url = location.href.split('#')[0];
   try {
-    if (navigator.share) await navigator.share({ title: 'PRISMA', text, url });
-    else { await navigator.clipboard.writeText(text + ' ' + url); toast(T.copied); }
-  } catch (e) {}
+    if (navigator.share) { await navigator.share({ title: 'PRISMA', text, url }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast(T.copied); } catch (e) {}
 };
 $('btn-howto').onclick = () => { Audio.click(); show('screen-howto'); };
 $('btn-howto-ok').onclick = () => { Audio.click(); if (game && state === 'pause') { state = 'play'; show(null); } else goMenu(); };
